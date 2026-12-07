@@ -905,6 +905,18 @@ impl Core {
                 };
                 view("connected", text, true)
             }
+            // Rockbox reports an empty slot when it cannot read the card.
+            None if waiting > 0
+                && self.internal.is_some()
+                && !self.internal_ejecting
+                && self.internal_ejected.is_none() =>
+            {
+                view(
+                    "plug",
+                    "The Sansa has no readable microSD card".into(),
+                    false,
+                )
+            }
             None if waiting > 0 => view("plug", "Plug in your Sansa".into(), false),
             None => view("none", String::new(), false),
         }
@@ -1832,8 +1844,12 @@ impl Core {
                 let _ = tx.send(Msg::InternalMounted(udisks.mount(&card)));
             });
         }
+        let gone = previous.is_some() && info.is_none();
         self.internal = info;
         self.refresh_player();
+        if appeared || gone {
+            self.refresh_card();
+        }
         if appeared && self.rockbox_checks {
             self.rockbox_check();
         }
@@ -3082,6 +3098,33 @@ mod tests {
             mount: Some(PathBuf::from(format!("/nonexistent/{mount}"))),
             vendor: "Rockbox".into(),
         }
+    }
+
+    #[test]
+    fn a_connected_player_without_a_card_says_so() {
+        let mut rig = rig();
+        let core = &mut rig.core;
+        core.last_waiting = Some(1);
+        let mut card_text = |volumes| {
+            core.handle(Msg::Card(Ok(volumes)));
+            let events = rig.events.lock().unwrap();
+            events.iter().rev().find_map(|e| match e {
+                UiEvent::Card(view) => Some(view.text.clone()),
+                _ => None,
+            })
+        };
+        assert_eq!(
+            card_text(Volumes {
+                card: None,
+                internal: Some(volume("internal")),
+            })
+            .as_deref(),
+            Some("The Sansa has no readable microSD card")
+        );
+        assert_eq!(
+            card_text(Volumes::default()).as_deref(),
+            Some("Plug in your Sansa")
+        );
     }
 
     #[test]
