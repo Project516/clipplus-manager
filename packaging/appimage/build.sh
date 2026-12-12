@@ -19,6 +19,13 @@ mkdir -p "$appdir/usr/bin" "$appdir/usr/lib/clipplus-manager/tools" "$root/dist"
 cargo build --release
 install -m755 "${CARGO_TARGET_DIR:-target}/release/clipplus-manager" "$appdir/usr/bin/clipplus-manager"
 
+# Qt's private API changes every minor release, and the host Qt updates under the AppImage.
+needs=$(objdump -p "$appdir/usr/bin/clipplus-manager")
+if grep -q '_PRIVATE_API' <<<"$needs"; then
+  echo "clipplus-manager links Qt private API; it would break on the next host Qt update" >&2
+  exit 1
+fi
+
 tools=$root/build/tools
 [ -f "$tools/versions.json" ] || "$here/fetch-tools.sh" "$tools"
 cp -a "$tools"/. "$appdir/usr/lib/clipplus-manager/tools/"

@@ -21,7 +21,7 @@ The CI container is `registry.fedoraproject.org/fedora:45`, pinned by digest. Th
 - `core/`: Qt-free library (`clipplus-manager-core`). Rules, fixer, transfer, yt-dlp, tools, engine, UDisks2, player detection, Rockbox builds, notifications, single instance, self update.
 - `core/vendor/`: vendored C (UCL compressor, GPL-2.0-or-later) for the bootloader patch.
 - `src/`: the Qt app. `bridge.rs` is the cxx-qt QObject (list model and app state), `main.rs` starts Qt.
-- `qml/`: the Kirigami UI, compiled into the binary.
+- `qml/`: the Kirigami UI, embedded in the binary as plain resources. Module QML files would go through qmlcachegen, which links Qt's private API and breaks on the next host Qt update. `build.sh` rejects a binary that needs it.
 - `packaging/appimage/`: AppImage build and tool fetch scripts.
 - `web/`: the browser version, plain JavaScript built with Vite and deployed to GitHub Pages. It runs yt-dlp, ffmpeg and Soulseek in WebAssembly. `web/src/fixer.js` and `web/src/musicbrainz.js` port `core/src/rules.rs` and `core/src/musicbrainz.rs`: change both sides together.
 
