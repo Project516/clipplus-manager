@@ -38,15 +38,17 @@ jobs:
           printf 'rust=%s\nweb=%s\n' "$rust" "$web" | tee -a "$GITHUB_OUTPUT"
 
   # Skipped inside build.yml, so the required "build / CI" check still reports.
+  # Builds when changes fails, so a broken filter never passes untested code.
   build:
     needs: changes
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/build.yml
     with:
-      skip: ${{ needs.changes.outputs.rust != 'true' }}
+      skip: ${{ needs.changes.outputs.rust == 'false' }}
 
   web:
     needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.web != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
