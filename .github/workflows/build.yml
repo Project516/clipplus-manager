@@ -28,7 +28,7 @@ jobs:
             dnf install -y --setopt=install_weak_deps=False --setopt=retries=10 \
               gcc gcc-c++ rust cargo clippy rustfmt \
               qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kirigami qqc2-desktop-style \
-              curl jq unzip tar xz xz-devel squashfs-tools git findutils file which pkgconf-pkg-config mold \
+              curl jq unzip tar xz xz-devel squashfs-tools git findutils file which pkgconf-pkg-config \
               && exit 0
             dnf clean metadata
             sleep 10
@@ -39,8 +39,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          # PRs and master share one cache, so a PR starts warm.
+          # PRs and tags can only restore their own ref's caches or master's.
           shared-key: fedora-45
+          save-if: ${{ github.ref == 'refs/heads/master' }}
           cache-on-failure: true
 
       - name: Check formatting
