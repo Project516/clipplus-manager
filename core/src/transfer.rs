@@ -192,6 +192,19 @@ mod tests {
         (dir, outbox, tracks)
     }
 
+    #[test]
+    fn a_changed_card_is_refused() {
+        // /proc is always a mount point, and nothing is written to it.
+        let proc = Path::new("/proc");
+        let device = mount_device(proc).unwrap();
+        assert!(check_mount(proc, Some(device)).is_ok());
+        let (_dir, outbox, _) = setup();
+        let file = song(&outbox, "Song.mp3", b"audio");
+        let err = copy_to_card_device(&file, &proc.join("Tracks"), device + 1).unwrap_err();
+        assert_eq!(err.to_string(), "card has changed");
+        assert!(file.exists());
+    }
+
     fn song(outbox: &Path, name: &str, bytes: &[u8]) -> PathBuf {
         let path = outbox.join(name);
         fs::write(&path, bytes).unwrap();

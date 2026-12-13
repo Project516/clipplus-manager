@@ -1,6 +1,6 @@
 //! Runs the coordinator with fake yt-dlp and deno scripts and real ffmpeg.
 //! Card detection and updates are off, so no card or network is touched.
-//! Skips without an ffmpeg that has LAME.
+//! Skips without an ffmpeg that has LAME, except in CI.
 
 use clipplus_manager_core::engine::{self, Emit, Engine, JobView, Options, UiEvent};
 use clipplus_manager_core::paths::Dirs;
@@ -144,6 +144,11 @@ macro_rules! rig {
         match rig() {
             Some(rig) => rig,
             None => {
+                // CI fetches ffmpeg, so a skip there means the fetch broke.
+                assert!(
+                    std::env::var_os("CI").is_none(),
+                    "ffmpeg with libmp3lame not found"
+                );
                 eprintln!("skipped: ffmpeg with libmp3lame not found");
                 return;
             }
