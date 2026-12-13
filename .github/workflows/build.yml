@@ -7,12 +7,17 @@ on:
         description: Version to put in the AppImage
         type: string
         default: ""
+      skip:
+        description: Report the job as skipped without building
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   CI:
+    if: ${{ !inputs.skip }}
     runs-on: ubuntu-latest
     container:
       # The AppImage links the host Qt, so keep this on the same Fedora release as the supported desktop.
