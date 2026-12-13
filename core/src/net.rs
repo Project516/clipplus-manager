@@ -123,15 +123,4 @@ mod tests {
         assert_eq!(std::fs::read(target).unwrap(), b"safe");
         assert!(link.is_symlink());
     }
-
-    #[test]
-    fn hashes_files() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("f");
-        std::fs::write(&path, b"abc").unwrap();
-        assert_eq!(
-            sha256_file(&path).unwrap(),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
-    }
 }

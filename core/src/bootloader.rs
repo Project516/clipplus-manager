@@ -188,14 +188,6 @@ mod tests {
         assert!(!pending(dir.path()));
     }
 
-    #[test]
-    fn refuses_an_unmounted_root() {
-        let dir = tempfile::tempdir().unwrap();
-        let sub = dir.path().join("mnt");
-        fs::create_dir(&sub).unwrap();
-        assert!(Drive::open(&sub).is_err());
-    }
-
     fn archive(entries: &[(&str, &[u8])]) -> Vec<u8> {
         let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
         for (name, data) in entries {

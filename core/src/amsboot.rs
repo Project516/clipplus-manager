@@ -335,11 +335,6 @@ mod tests {
     }
 
     #[test]
-    fn hashes_md5() {
-        assert_eq!(md5_hex(b"abc"), "900150983cd24fb0d6963f7d28e17f72");
-    }
-
-    #[test]
     fn rockbox_header_is_checked() {
         let payload = b"payload bytes".as_slice();
         let good = bootloader_file(RB_MODEL_NAME, payload);

@@ -17,7 +17,7 @@ ColumnLayout {
     property bool busy: false
     // "installed" or "pending"
     property string bootloader
-    // Each theme: { id, name, author, size, preview, installed }
+    // Each theme: { id, name, author, size, preview }
     property var themes: []
     property bool themesLoaded: false
     property bool databaseAutoUpdate: false
@@ -118,7 +118,6 @@ ColumnLayout {
                 author: modelData.author
                 size: modelData.size
                 preview: modelData.preview
-                installed: modelData.installed
                 busy: manage.busy
                 onInstallRequested: manage.installThemeRequested(modelData.id)
             }

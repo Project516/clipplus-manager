@@ -77,7 +77,6 @@ function id3Frames(bytes) {
   return frames;
 }
 
-// Reads the entries of a stored zip from its central directory.
 function readZip(buffer) {
   const entries = [];
   const count = buffer.readUInt16LE(buffer.length - 12);

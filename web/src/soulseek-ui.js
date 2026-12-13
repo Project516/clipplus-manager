@@ -222,7 +222,6 @@ function renderSongs() {
   empty.hidden = songs.length > 0;
 }
 
-// Back to a blank Find music page for the current mode.
 function resetFind() {
   stopSearch();
   songs = [];
@@ -349,7 +348,7 @@ function fixQueued(blob, extension, signal, onProgress, metadata) {
   return Promise.race([result, aborted]);
 }
 
-// Downloads one song and fixes it for the Sansa. Failures carry the sentence to show.
+// Failures carry the sentence to show.
 // report gets the progress and the phase, 'download' or 'fix'.
 async function fetchFixed(connection, username, file, signal, report, metadata) {
   report(describeProgress({ state: 'connecting' }), 'download');

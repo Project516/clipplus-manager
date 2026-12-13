@@ -20,7 +20,6 @@ struct Service {
 
 #[zbus::interface(name = "dev.project516.ClipPlusManager")]
 impl Service {
-    /// Links to add. An empty list only raises the window.
     fn open(&self, urls: Vec<String>) {
         let _ = self.opened.send(Command::Open(urls));
     }

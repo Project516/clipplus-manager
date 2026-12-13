@@ -571,7 +571,7 @@ impl qobject::Backend {
                         .iter()
                         .map(|a| {
                             serde_json::json!({
-                                "id": a.id, "title": a.title, "artist": a.artist,
+                                "title": a.title, "artist": a.artist,
                                 "year": a.year, "tracks": a.tracks
                             })
                         })
@@ -584,7 +584,7 @@ impl qobject::Backend {
                         .iter()
                         .map(|r| {
                             serde_json::json!({
-                                "id": r.id, "title": r.title, "artist": r.artist,
+                                "title": r.title, "artist": r.artist,
                                 "release": r.release, "length": r.length_ms
                             })
                         })
@@ -851,8 +851,7 @@ fn themes_json(themes: &[Theme]) -> String {
         .map(|t| {
             serde_json::json!({
                 "id": t.id, "name": t.name, "author": t.author,
-                "size": engine::format_free(t.size), "preview": t.preview,
-                "about": t.about, "installed": false
+                "size": engine::format_free(t.size), "preview": t.preview
             })
         })
         .collect();

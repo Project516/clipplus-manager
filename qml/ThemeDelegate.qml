@@ -10,7 +10,6 @@ Controls.ItemDelegate {
     property string author
     property string size
     property url preview
-    property bool installed: false
     property bool busy: false
 
     signal installRequested
@@ -55,13 +54,7 @@ Controls.ItemDelegate {
             }
         }
 
-        Kirigami.Badge {
-            visible: delegate.installed
-            type: Kirigami.Badge.Type.Positive
-            text: "Installed"
-        }
         Controls.Button {
-            visible: !delegate.installed
             enabled: !delegate.busy
             text: "Install"
             icon.name: "download"

@@ -359,7 +359,6 @@ mod tests {
         let volumes = |mount: Option<&Path>| Volumes {
             internal: Some(CardInfo {
                 block: "/b".into(),
-                device: "/dev/sdb1".into(),
                 drive: None,
                 mount: mount.map(Path::to_path_buf),
                 vendor: "SanDisk".into(),

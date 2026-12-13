@@ -158,10 +158,6 @@ pub fn probe(ffprobe: &Path, file: &Path) -> Result<TrackInfo, String> {
 }
 
 /// Returns the fixed file inside `outbox`. The input is left alone.
-pub fn fix(tools: &Ffmpeg, input: &Path, outbox: &Path) -> Result<PathBuf, String> {
-    fix_with_metadata(tools, input, outbox, None)
-}
-
 pub fn fix_with_metadata(
     tools: &Ffmpeg,
     input: &Path,

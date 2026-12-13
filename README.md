@@ -4,7 +4,7 @@ ClipPlus Manager is a small KDE app that turns links into songs for a SanDisk Sa
 
 ## What it does
 
-- Downloads audio only, as mp3, with SponsorBlock segments removed (you can turn that off).
+- Downloads audio only, as mp3, with SponsorBlock segments removed. You can turn that off.
 - Expands playlists and channels into one row per song. Up to three songs download at once.
 - Fixes each file for the Sansa firmware: no embedded cover art, a small ID3 tag, and the audio format the player accepts. mp3 files are never re-encoded just to change the sample rate.
 - Keeps finished songs in an outbox until the card is plugged in. The queue survives a restart.
@@ -24,16 +24,16 @@ The app updates itself once a day. After an update it asks you to restart.
 ## Requirements
 
 - Linux x86_64 with a Plasma 6 desktop. The AppImage links the system Qt and Kirigami, so it needs:
-  - Qt 6.11 or newer (the release is built on Fedora 45)
+  - Qt 6.11 or newer. The release is built on Fedora 45.
   - Kirigami 6.26 or newer and `qqc2-desktop-style` from KDE Frameworks 6
-- UDisks2 on the system bus (any desktop that mounts removable media has it).
+- UDisks2 on the system bus. Any desktop that mounts removable media has it.
 - Internet access for downloads and tool updates.
 
 ## Use
 
-Paste one or more links into the field and press Enter or Add. You can also drop links on the window. The field clears at once, so you can paste the next link right away.
+Paste one or more links into the field and press Enter or Add. You can also drop links on the window. The field clears at once, so you can paste the next link.
 
-To find a song, choose **Find music** and select a recording and an available file. To download an album, choose **Album**, search for the artist and album, and select a peer folder. The app installs and updates slskd automatically. The first time, it makes a Soulseek account with a random name and saves it in `~/.config/clipplus-manager/soulseek.json`; put your own `username` and `password` there to use your account instead. Queued Soulseek downloads resume when the app starts.
+To find a song, choose **Find music** and select a recording and an available file. To download an album, choose **Album**, search for the artist and album, and select a peer folder. The app installs and updates slskd. The first time, it makes a Soulseek account with a random name and saves it in `~/.config/clipplus-manager/soulseek.json`. Put your own `username` and `password` there to use your account instead. Queued Soulseek downloads resume when the app starts.
 
 ```
 ./clipplus-manager-<version>-x86_64.AppImage <link>...   add links to the running window, or start the app with them
@@ -70,6 +70,10 @@ packaging/appimage/build.sh     # builds the AppImage into dist/
 On Fedora: `dnf install gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kirigami qqc2-desktop-style`.
 
 The tests that make audio fixtures need an `ffmpeg` with the LAME encoder on `PATH`. They skip when it is missing. `packaging/appimage/fetch-tools.sh <dir>` downloads one.
+
+## Make a change
+
+Open a pull request against `master`. Before you push, run the checks under "Verifying" in [AGENTS.md](AGENTS.md). CI runs the same checks and builds the AppImage. Pushing a `v1.2.3` tag publishes a release.
 
 ## Browser version
 

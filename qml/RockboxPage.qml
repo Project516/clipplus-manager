@@ -161,7 +161,6 @@ Kirigami.ScrollablePage {
             ]
         }
 
-        // Stock firmware: offer the install.
         ColumnLayout {
             Layout.fillWidth: true
             visible: page.playerReady && !page.flowActive && !page.installed

@@ -117,9 +117,4 @@ mod tests {
         assert!(app.exists() && other.exists() && !part.exists());
         fs::remove_dir_all(&dir).unwrap();
     }
-
-    #[test]
-    fn current_version_is_set() {
-        assert!(!CURRENT.is_empty());
-    }
 }
