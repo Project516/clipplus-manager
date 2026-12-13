@@ -173,21 +173,21 @@ importers:
         specifier: ^0.12.15
         version: 0.12.15
       '@fontsource/atkinson-hyperlegible-next':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/silkscreen':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.1
+        version: 5.3.1
       '@project516/nicotine-plus-wasm':
         specifier: 0.3.0
         version: 0.3.0
       '@project516/yt-dlp-wasm':
-        specifier: 0.7.0
-        version: 0.7.0
+        specifier: 0.8.0
+        version: 0.8.0
     devDependencies:
       playwright-core:
-        specifier: 1.65.0
-        version: 1.65.0
+        specifier: 1.65.2
+        version: 1.65.2
       vite:
         specifier: ^7.3.1
         version: 7.3.8
@@ -362,11 +362,11 @@ packages:
     resolution: {integrity: sha512-k9vJQNBGTxE5AhYDtOYR5rO5fKsspbg51gbcwtbkw2lCdoIILzklulcjJfIDwrtn7XhDeF2M+THwJ2FGrLeV6A==}
     engines: {node: '>=16.x'}
 
-  '@fontsource/atkinson-hyperlegible-next@5.3.0':
-    resolution: {integrity: sha512-8p1tHVoPDo6oYwSO3sMw5snGwFwSf3TmeSF9Gcj792GXdsg6oqvhoItbj6Hj/XZIk0Xs+Cwu6pkLBAl3Q5HrwA==}
+  '@fontsource/atkinson-hyperlegible-next@5.3.1':
+    resolution: {integrity: sha512-1rns40sm/+KEdu4BfW71d5UTU/+VzuilnIyPSs/kWNl0hzJs43MPhzD9FlUopzNWK+zLOILcYFauymy8tLJN/A==}
 
-  '@fontsource/silkscreen@5.3.0':
-    resolution: {integrity: sha512-M1NQ3LQH0LFNvyFPd/piHEGMImPPtpLglNnLC6Vdcq9kL0jNIOtTQmksAWCc4enbDnw1OnIpZtjNEfRqYm/QmA==}
+  '@fontsource/silkscreen@5.3.1':
+    resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
 
   '@project516/ffmpeg-wasm-core-jspi@0.19.0':
     resolution: {integrity: sha512-/2Nw2j2plePdBuf78AyqcuFHrNAZaoPkSE0nXmvLbKvsDNxPAHlhxdq6J0VIFifMUqF3CO04MuK5RyOqgbZ/Jg==}
@@ -376,8 +376,8 @@ packages:
     resolution: {integrity: sha512-bcCpVcWGg89xpfvG8xDUHZI0FqJRYYX4HIWlAHDW3eE1hM7FRwVG1uoGlBFuIDUvZ+lDM8FZkOp4A0XucrpR5g==}
     engines: {node: '>=22.14'}
 
-  '@project516/yt-dlp-wasm@0.7.0':
-    resolution: {integrity: sha512-g/vqO+G6MqG1L5t5ghDEQnrcm3cwENklP7BuTe10NbeauP3UKXB5JYaKrSMNIjY0g8SdNM9Sj/Fj8gllyomV3Q==}
+  '@project516/yt-dlp-wasm@0.8.0':
+    resolution: {integrity: sha512-82RPTdWV9kEB5eIaMO/PA6kWxYy1sXCS4FrLFNCA5+ABp1vUWDSt5SfIPgnY+a3OtZSMOxPlvxf1zHldCU0gWA==}
     engines: {node: '>=25'}
     hasBin: true
 
@@ -561,8 +561,8 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.65.0:
-    resolution: {integrity: sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA==}
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -731,9 +731,9 @@ snapshots:
 
   '@ffmpeg/types@0.12.4': {}
 
-  '@fontsource/atkinson-hyperlegible-next@5.3.0': {}
+  '@fontsource/atkinson-hyperlegible-next@5.3.1': {}
 
-  '@fontsource/silkscreen@5.3.0': {}
+  '@fontsource/silkscreen@5.3.1': {}
 
   '@project516/ffmpeg-wasm-core-jspi@0.19.0': {}
 
@@ -744,7 +744,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@project516/yt-dlp-wasm@0.7.0':
+  '@project516/yt-dlp-wasm@0.8.0':
     dependencies:
       '@project516/ffmpeg-wasm-core-jspi': 0.19.0
       pyodide: 314.0.8
@@ -876,7 +876,7 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.65.0: {}
+  playwright-core@1.65.2: {}
 
   postcss@8.5.32:
     dependencies:
