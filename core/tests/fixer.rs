@@ -1,4 +1,4 @@
-//! Runs the fixer against small files made with ffmpeg. Skips without ffmpeg.
+//! Runs the fixer against small files made with ffmpeg. Skips without ffmpeg, except in CI.
 
 use clipplus_manager_core::fixer::{self, Ffmpeg};
 use clipplus_manager_core::rules::{self, ID3_LIMIT};
@@ -32,6 +32,11 @@ macro_rules! need_ffmpeg {
         match tools() {
             Some(t) => t,
             None => {
+                // CI fetches ffmpeg, so a skip there means the fetch broke.
+                assert!(
+                    std::env::var_os("CI").is_none(),
+                    "ffmpeg with libmp3lame not found"
+                );
                 eprintln!("skipped: ffmpeg with libmp3lame not found");
                 return;
             }

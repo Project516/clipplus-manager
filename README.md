@@ -69,7 +69,7 @@ packaging/appimage/build.sh     # builds the AppImage into dist/
 
 On Fedora: `dnf install gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kirigami qqc2-desktop-style`.
 
-The tests that make audio fixtures need an `ffmpeg` with the LAME encoder on `PATH`. They skip when it is missing. `packaging/appimage/fetch-tools.sh <dir>` downloads one.
+The tests that make audio fixtures need an `ffmpeg` with the LAME encoder on `PATH`. They skip when it is missing, except when the `CI` environment variable is set. `packaging/appimage/fetch-tools.sh <dir>` downloads one.
 
 ## Make a change
 

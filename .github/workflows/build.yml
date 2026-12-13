@@ -90,6 +90,21 @@ jobs:
       - name: Test
         run: PATH="$PWD/build/tools:$PATH" cargo test --workspace --release
 
+      # Downloads about 30 MB of stock firmware, so PRs run it only when the patch code changes.
+      - name: Bootloader golden test
+        env:
+          VERSION: ${{ inputs.version }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$VERSION" ]; then
+            [ -n "$BASE" ] || { echo "not a PR or release, skipped"; exit 0; }
+            git fetch -q --depth=1 origin "$BASE"
+            git diff --name-only "$BASE" HEAD \
+              | grep -qE '^core/(src/(amsboot|bootloader)\.rs|src/ucl_shim\.c|vendor/|build\.rs)' \
+              || { echo "bootloader code unchanged, skipped"; exit 0; }
+          fi
+          cargo test --release -p clipplus-manager-core --lib golden_patch_matches_mkamsboot -- --ignored
+
       - name: Build the AppImage
         env:
           VERSION: ${{ inputs.version }}
