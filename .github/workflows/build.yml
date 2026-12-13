@@ -28,12 +28,13 @@ jobs:
     steps:
       - name: Install build dependencies
         # Fedora mirrors fail now and then; retry with a fresh mirror pick.
+        # qt-build-utils links with mold; GNU ld fails on the Qt objects.
         run: |
           for attempt in 1 2 3; do
             dnf install -y --setopt=install_weak_deps=False --setopt=retries=10 \
               gcc gcc-c++ rust cargo clippy rustfmt \
               qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kirigami qqc2-desktop-style \
-              curl jq unzip tar xz xz-devel squashfs-tools git findutils file which pkgconf-pkg-config \
+              curl jq unzip tar xz xz-devel squashfs-tools git findutils file which pkgconf-pkg-config mold \
               && exit 0
             dnf clean metadata
             sleep 10
