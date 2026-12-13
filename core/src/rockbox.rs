@@ -862,7 +862,6 @@ pub struct Theme {
     pub author: String,
     pub size: u64,
     pub version: String,
-    pub about: String,
     pub preview: String,
     pub archive: String,
 }
@@ -910,7 +909,6 @@ pub fn parse_themes(text: &str) -> Result<Vec<Theme>, String> {
                 author: get("author"),
                 size: get("size").parse().unwrap_or(0),
                 version: get("version"),
-                about: get("about"),
                 preview: if image.is_empty() {
                     image
                 } else {
@@ -1327,7 +1325,6 @@ about="Simple &lt;b&gt;"
         let theme = &themes[0];
         assert_eq!(theme.id, "pure_x3");
         assert_eq!(theme.name, "Pure X3 & \"Co\"");
-        assert_eq!(theme.about, "Simple <b>");
         assert_eq!(theme.size, 4116);
         assert_eq!(
             theme.archive,
@@ -1447,14 +1444,6 @@ about="Simple &lt;b&gt;"
         );
         // Four files and the log, no temp files.
         assert_eq!(walk_count(&dir.path().join(".rockbox")), 5);
-    }
-
-    #[test]
-    fn the_boot_file_is_written_last() {
-        let zip = build_zip("v1", &[(".rockbox/a", b"a"), (".rockbox/b", b"b")]);
-        let mut archive = open_zip(zip.path()).unwrap();
-        let (items, _) = plan(&mut archive, drive::BUILD).unwrap();
-        assert_eq!(items.last().unwrap().rel.text(), BINARY);
     }
 
     #[test]

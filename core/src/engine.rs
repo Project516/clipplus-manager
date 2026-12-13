@@ -68,7 +68,7 @@ pub enum UiEvent {
     SponsorBlock(bool),
     Tools(String),
     Updated(String),
-    /// Update check status. `checking` is true while one runs.
+    /// `checking` is true while a check runs.
     UpdateCheck {
         checking: bool,
         text: String,
@@ -81,7 +81,6 @@ pub enum UiEvent {
     PeerError(String),
     PeerSearching(bool),
     AlbumQueued,
-    /// The player, its drives and the firmware on it.
     Player(PlayerState),
     /// Progress or result text of a Rockbox action. `busy` is true while one runs.
     RockboxStatus {
@@ -102,9 +101,7 @@ pub enum UiEvent {
     /// The firmware file is on the player and the drive is ejected. True until
     /// the player is unplugged and comes back.
     FlashPending(bool),
-    /// The last Rockbox action failed.
     RockboxFailed(bool),
-    /// Songs were copied to the card.
     SongsCopied,
     /// This many added links were already in the list, so they were skipped.
     LinksSkipped(usize),
@@ -320,7 +317,6 @@ impl Engine {
     pub fn download_peer(&self, index: usize) {
         let _ = self.tx.send(Msg::DownloadPeer(index));
     }
-    /// Looks up the newest build of the chosen channel.
     pub fn rockbox_check(&self) {
         let _ = self.tx.send(Msg::RockboxCheck);
     }
@@ -349,7 +345,6 @@ impl Engine {
     pub fn set_database_autoupdate(&self, on: bool) {
         self.queue_rockbox(RockboxJob::Autoupdate(on));
     }
-    /// Loads the theme list for the installed (or newest) build.
     /// Unmounts and powers off the player when a firmware file waits on it.
     pub fn eject_player(&self) {
         let _ = self.tx.send(Msg::EjectPlayer);
@@ -364,6 +359,7 @@ impl Engine {
     pub fn rockbox_install_first(&self) {
         self.queue_rockbox(RockboxJob::FirstInstall);
     }
+    /// Loads the theme list for the installed (or newest) build.
     pub fn rockbox_themes(&self) {
         let _ = self.tx.send(Msg::RockboxThemes);
     }
@@ -2702,7 +2698,6 @@ fn run_rockbox(
 
 // Updates ------------------------------------------------------------------
 
-/// Records the check and says whether it should run. `force` skips the daily limit.
 fn phase_rank(phase: &str) -> u8 {
     match phase {
         "downloading" => 1,
@@ -2732,6 +2727,7 @@ fn first_install(
     Ok(UNPLUG_TEXT.into())
 }
 
+/// Records the check and says whether it should run. `force` skips the daily limit.
 fn record_check(state: &mut State, key: &str, now: u64, force: bool) -> bool {
     if !force && !state.due(key, now) {
         return false;
@@ -3093,7 +3089,6 @@ mod tests {
     fn volume(mount: &str) -> CardInfo {
         CardInfo {
             block: format!("/block{mount}"),
-            device: "/dev/sdb1".into(),
             drive: None,
             mount: Some(PathBuf::from(format!("/nonexistent/{mount}"))),
             vendor: "Rockbox".into(),

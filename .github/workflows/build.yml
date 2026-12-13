@@ -46,6 +46,12 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all --check
 
+      # The container runs as root, so git refuses the runner-owned checkout.
+      - name: Repo lint
+        run: |
+          git config --global --add safe.directory "$PWD"
+          scripts/lint.sh
+
       - name: Lint
         run: cargo clippy --workspace --all-targets --release -- -D warnings
 

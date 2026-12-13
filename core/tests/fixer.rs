@@ -175,7 +175,7 @@ fn strips_a_huge_cover_from_an_mp3_and_keeps_tags() {
     assert!(rules::id3_size_of(&input).unwrap() > ID3_LIMIT);
 
     let outbox = dir.path().join("outbox");
-    let fixed = fixer::fix(&tools, &input, &outbox).unwrap();
+    let fixed = fixer::fix_with_metadata(&tools, &input, &outbox, None).unwrap();
 
     assert_eq!(fixed.parent().unwrap(), outbox);
     assert_eq!(fixed.file_name().unwrap(), "Cover Song.mp3");
@@ -215,7 +215,7 @@ fn keeps_an_existing_album() {
             s(&input),
         ],
     );
-    let fixed = fixer::fix(&tools, &input, &dir.path().join("outbox")).unwrap();
+    let fixed = fixer::fix_with_metadata(&tools, &input, &dir.path().join("outbox"), None).unwrap();
     assert_eq!(
         fixer::probe(&tools.ffprobe, &fixed).unwrap().tags["album"],
         "B"
@@ -246,7 +246,7 @@ fn converts_24_bit_48khz_flac_to_cd_quality() {
     let before = fixer::probe(&tools.ffprobe, &input).unwrap().audio.unwrap();
     assert_eq!((before.rate, before.bits), (48000, Some(24)));
 
-    let fixed = fixer::fix(&tools, &input, &dir.path().join("outbox")).unwrap();
+    let fixed = fixer::fix_with_metadata(&tools, &input, &dir.path().join("outbox"), None).unwrap();
     assert_eq!(fixed.extension().unwrap(), "flac");
     let after = fixer::probe(&tools.ffprobe, &fixed).unwrap().audio.unwrap();
     assert_eq!((after.rate, after.bits), (44100, Some(16)));
@@ -269,7 +269,7 @@ fn converts_opus_to_mp3_at_44khz() {
             s(&input),
         ],
     );
-    let fixed = fixer::fix(&tools, &input, &dir.path().join("outbox")).unwrap();
+    let fixed = fixer::fix_with_metadata(&tools, &input, &dir.path().join("outbox"), None).unwrap();
     assert_eq!(fixed.extension().unwrap(), "mp3");
     let audio = fixer::probe(&tools.ffprobe, &fixed).unwrap().audio.unwrap();
     assert_eq!((audio.codec.as_str(), audio.rate), ("mp3", 44100));
@@ -296,7 +296,7 @@ fn downmixes_surround_flac() {
             s(&input),
         ],
     );
-    let fixed = fixer::fix(&tools, &input, &dir.path().join("outbox")).unwrap();
+    let fixed = fixer::fix_with_metadata(&tools, &input, &dir.path().join("outbox"), None).unwrap();
     assert_eq!(
         fixer::probe(&tools.ffprobe, &fixed)
             .unwrap()
@@ -325,8 +325,8 @@ fn same_title_twice_gets_two_files() {
         ],
     );
     let outbox = dir.path().join("outbox");
-    let first = fixer::fix(&tools, &input, &outbox).unwrap();
-    let second = fixer::fix(&tools, &input, &outbox).unwrap();
+    let first = fixer::fix_with_metadata(&tools, &input, &outbox, None).unwrap();
+    let second = fixer::fix_with_metadata(&tools, &input, &outbox, None).unwrap();
     assert_eq!(first.file_name().unwrap(), "Song.mp3");
     assert_eq!(second.file_name().unwrap(), "Song (2).mp3");
 }
@@ -337,7 +337,8 @@ fn a_file_without_audio_fails_and_the_input_stays() {
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("Broken.mp3");
     fs::write(&input, b"this is not audio").unwrap();
-    let err = fixer::fix(&tools, &input, &dir.path().join("outbox")).unwrap_err();
+    let err =
+        fixer::fix_with_metadata(&tools, &input, &dir.path().join("outbox"), None).unwrap_err();
     assert!(!err.is_empty());
     assert!(input.exists());
     let outbox = dir.path().join("outbox");

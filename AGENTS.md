@@ -4,7 +4,7 @@ A small, fast, native KDE desktop app. The user pastes links, the app downloads 
 
 A browser version in `web/` covers the download, find and fix steps. The user saves each file and copies it to the card.
 
-## Direction
+## What we never compromise on
 
 Tradeoffs, in order:
 
@@ -14,25 +14,24 @@ Tradeoffs, in order:
 4. Managed tools stay current on their own (ffmpeg, yt-dlp, deno), and so does the app. Never block the UI or a running download for an update, and never swap a binary while a process uses it.
 5. Keep it simple. Small blocking crates on worker threads, no async runtime.
 
-The CI container is `registry.fedoraproject.org/fedora:45`, pinned by digest. The AppImage links the host Qt, so the CI Fedora must never be newer than the Fedora the users run. Renovate must not move it to a new major release.
+## Terminology
 
-## Layout
+Domain terms (Sansa, card, outbox, fixer, internal drive, relay and others): [docs/glossary.md](docs/glossary.md).
 
-- `core/`: Qt-free library (`clipplus-manager-core`). Rules, fixer, transfer, yt-dlp, tools, engine, UDisks2, player detection, Rockbox builds, notifications, single instance, self update.
-- `core/vendor/`: vendored C (UCL compressor, GPL-2.0-or-later) for the bootloader patch.
-- `src/`: the Qt app. `bridge.rs` is the cxx-qt QObject (list model and app state), `main.rs` starts Qt.
-- `qml/`: the Kirigami UI, embedded in the binary as plain resources. Module QML files would go through qmlcachegen, which links Qt's private API and breaks on the next host Qt update. `build.sh` rejects a binary that needs it.
-- `packaging/appimage/`: AppImage build and tool fetch scripts.
-- `web/`: the browser version, plain JavaScript built with Vite and deployed to GitHub Pages. It runs yt-dlp, ffmpeg and Soulseek in WebAssembly. `web/src/fixer.js` and `web/src/musicbrainz.js` port `core/src/rules.rs` and `core/src/musicbrainz.rs`: change both sides together.
+## The ways to hurt yourself
 
-The Qt build script links Qt into every target of its package, which is why the Qt-free code is a separate crate: its tests link without Qt.
+1. **Writing to a real player.** Never touch a real `SANSA` card in tests. Use a vfat image labeled `SANSA` attached as a loop device.
+2. **Moving CI to a newer Fedora.** The AppImage links the host Qt, so the CI container (`registry.fedoraproject.org/fedora:45` in `.github/workflows/build.yml`) must never be newer than the Fedora the users run. Renovate is set not to bump its major version. Do not bump it by hand either.
+3. **Changing one side of the web port.** `web/src/fixer.js` and `web/src/musicbrainz.js` port `core/src/rules.rs` and `core/src/musicbrainz.rs`. Change both sides together.
+4. **Leaking private details.** Public text (code, docs, commits, PRs) never names machines, real song names or accounts. Never put a relay token or a Soulseek login in source or tests. `scripts/lint.sh` catches home paths, private IPs and relay hosts, not the rest.
 
-## Commands
+## Verifying
 
 ```
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+scripts/lint.sh
 packaging/appimage/build.sh
 ```
 
@@ -44,27 +43,34 @@ pnpm test
 pnpm run test:browser
 ```
 
-`test:browser` needs Google Chrome. It builds the site twice: once as shipped, and once in fixture mode, where a mock replaces the Soulseek client.
+`test:browser` needs Google Chrome. It builds the site twice: once as shipped, and once as the fixture build. Browser tests abort every request that leaves the preview server. Answer new ones with a fixture in the test's route handler.
 
-## Rules
+## Pull requests
 
-- Never touch a real SANSA card in tests. Use a vfat image labeled `SANSA` attached as a loop device.
-- Public text (code, docs, commits, PRs) never names machines, IPs, home paths, real song names or accounts.
-- Feature work goes through a PR with squash merge. Commits follow Conventional Commits, one sentence.
-- Code comments say why, in a few words.
-- Browser tests make no network requests. Mock the relay WebSocket, MusicBrainz and the Pyodide files. Never put a relay URL, relay token or Soulseek login in source or tests.
+- Feature work goes through a PR with squash merge.
+- Titles follow Conventional Commits, one sentence.
+- The body follows [.github/pull_request_template.md](.github/pull_request_template.md).
 
-## Glossary
+## Documentation
 
-- **Sansa**: the SanDisk Sansa Clip+ player. Its firmware is picky about ID3 tags, cover art and FLAC formats.
-- **Card**: the player's SD card, a vfat volume labeled `SANSA`. Songs go flat into `Tracks/`.
-- **Outbox**: the folder of finished songs that wait for the card. It is the persistent queue for the copy step.
-- **Fixer**: `plan()` picks the ffmpeg arguments that make a file playable, `verify()` rechecks the result.
-- **Managed tools**: ffmpeg, ffprobe, yt-dlp and deno, kept in the data folder and updated from their upstream releases. The AppImage bundles the versions current at build time.
-- **Internal drive**: the player's 2 GB vfat drive that holds `.rockbox`. Its label changes, so it is found by drive model or files, never by label alone.
-- **Dev build**: Rockbox built from master. It is the default channel.
-- **Self update**: the AppImage replaces itself from this repo's latest release, then asks for a restart.
-- **OF**: the stock SanDisk firmware file, `clppa.bin`.
-- **Bootloader**: the Rockbox bootloader patched into the OF. The player flashes it after unplug.
-- **Relay**: the user's own WebSocket server that carries the browser's Soulseek connections. Its URL and token are saved in the browser with the other Soulseek settings.
-- **Fixture build**: `vite build --mode fixture`, the site with `test-browser/nicotine-mock.js` in place of the Soulseek package.
+Most code changes need no doc change. Agents can read the code.
+
+- Docs hold decisions and their reasons, constraints that span components, and traps that are hard to find from the source. If reading the code answers the question, leave it out.
+- Do not list fields, constants or timeouts, narrate control flow, or keep file catalogs. They drift.
+- A reason the code cannot show goes in a short comment next to it. Comments say why, in a few words.
+- When a decision changes, rewrite or remove the old text. Do not append a second account.
+- `README.md` is for people who install, run or build the app.
+
+## Plans and work artifacts
+
+- Do not commit plans, research notes or scratch files.
+- Track open work in GitHub issues. A merged PR is the record of what changed.
+
+## Where code lives
+
+- `core/`: Qt-free library (`clipplus-manager-core`). Everything except the UI. It is a separate crate because the Qt build script links Qt into every target of its package, and the core tests must link without Qt.
+- `core/vendor/`: vendored C (UCL compressor, GPL-2.0-or-later) for the bootloader patch.
+- `src/`: the Qt app. `bridge.rs` is the cxx-qt QObject (list model and app state), `main.rs` starts Qt.
+- `qml/`: the Kirigami UI, embedded as plain Qt resources listed in `build.rs`. QML module files would go through qmlcachegen, which links Qt's private API and breaks on the next host Qt update. `packaging/appimage/build.sh` rejects a binary that links it.
+- `packaging/appimage/`: AppImage build and tool fetch scripts.
+- `web/`: the browser version, plain JavaScript built with Vite and deployed to GitHub Pages. It runs yt-dlp, ffmpeg and Soulseek in WebAssembly.

@@ -72,14 +72,6 @@ fn check_mount(mount: &Path, device: Option<u64>) -> io::Result<()> {
 
 /// On success the outbox file is deleted. It is also deleted when an identical
 /// file is already on the card. On failure it stays and no partial file is left.
-pub fn copy_to_card(outbox_file: &Path, tracks: &Path) -> io::Result<Outcome> {
-    let mount = tracks
-        .parent()
-        .ok_or_else(|| io::Error::other("Tracks has no parent"))?;
-    let device = mount_device(mount)?;
-    copy_to_card_device(outbox_file, tracks, device)
-}
-
 pub fn copy_to_card_device(outbox_file: &Path, tracks: &Path, device: u64) -> io::Result<Outcome> {
     copy_checked(outbox_file, tracks, Some(device))
 }
@@ -324,15 +316,6 @@ mod tests {
             tracks.join("Song (2).mp3")
         );
         assert_eq!(fs::read(tracks.join("Song.mp3")).unwrap(), b"old");
-    }
-
-    #[test]
-    fn refuses_a_plain_directory() {
-        let (_dir, outbox, tracks) = setup();
-        let file = song(&outbox, "Song.mp3", b"audio");
-        assert!(copy_to_card(&file, &tracks).is_err());
-        assert!(file.exists());
-        assert!(!tracks.exists());
     }
 
     #[test]

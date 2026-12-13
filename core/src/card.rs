@@ -23,7 +23,6 @@ pub type Objects = HashMap<OwnedObjectPath, HashMap<String, Properties>>;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CardInfo {
     pub block: String,
-    pub device: String,
     pub drive: Option<String>,
     pub mount: Option<PathBuf>,
     /// The UDisks drive vendor. "Rockbox" while Rockbox runs on a Clip+.
@@ -117,12 +116,6 @@ fn classify(
 fn volume(path: &OwnedObjectPath, interfaces: &HashMap<String, Properties>) -> Option<CardInfo> {
     let block = interfaces.get(BLOCK)?;
     let filesystem = interfaces.get(FILESYSTEM)?;
-    let device = block
-        .get("PreferredDevice")
-        .or_else(|| block.get("Device"))
-        .and_then(|v| Vec::<u8>::try_from(v.try_clone().ok()?).ok())
-        .map(|b| bytes_to_path(&b).to_string_lossy().into_owned())
-        .unwrap_or_default();
     let drive = block
         .get("Drive")
         .and_then(|v| OwnedObjectPath::try_from(v.try_clone().ok()?).ok())
@@ -134,7 +127,6 @@ fn volume(path: &OwnedObjectPath, interfaces: &HashMap<String, Properties>) -> O
         .and_then(|points| points.first().map(|p| bytes_to_path(p)));
     Some(CardInfo {
         block: path.as_str().to_string(),
-        device,
         drive,
         mount,
         vendor: String::new(),
@@ -182,12 +174,14 @@ fn first(found: &[(Kind, CardInfo)], want: Kind) -> Option<CardInfo> {
 }
 
 /// The first vfat filesystem labeled SANSA, or on the "SD Card Slot" drive.
+#[cfg(test)]
 pub fn find_card(objects: &Objects, sysfs: &Path) -> Option<CardInfo> {
     first(&volumes_of(objects, sysfs, &|_| false), Kind::Card)
 }
 
 /// The player's internal drive. It must sit on USB device 0781:74d1, and
 /// then the drive model, the stock label or the Rockbox files pick it.
+#[cfg(test)]
 pub fn find_internal(
     objects: &Objects,
     sysfs: &Path,
@@ -302,8 +296,9 @@ impl Udisks {
     }
 
     /// Unmounts every volume of the player, then powers it off. UDisks2 refuses
-    /// to power off a drive while a sibling drive on the same USB device (the
-    /// internal storage and the microSD slot) still has a mounted filesystem.
+    /// to power off a drive while a sibling drive on the same USB device still
+    /// has a mounted filesystem. The siblings are the internal storage and the
+    /// microSD slot.
     pub fn eject(&self, card: &CardInfo) -> Result<(), String> {
         let options = || HashMap::<&str, Value>::new();
         let manager = self.proxy(ROOT, "org.freedesktop.DBus.ObjectManager")?;
@@ -339,8 +334,9 @@ impl Udisks {
 
     /// Watches for the volumes on their own thread for the life of the app.
     /// `on_connect` gets every new UDisks2 connection; `on_change` gets the
-    /// volumes now and whenever one appears, goes away, or is (un)mounted, and
-    /// errors while UDisks2 is unreachable. Lost connections are retried.
+    /// volumes now and whenever one appears, goes away, is mounted or is
+    /// unmounted, and errors while UDisks2 is unreachable. Lost connections are
+    /// retried.
     pub fn watch(
         on_connect: impl Fn(Udisks) + Send + 'static,
         mut on_change: impl FnMut(Result<Volumes, String>) + Send + 'static,
@@ -527,7 +523,6 @@ mod tests {
             ),
         ]);
         let card = find_card(&all, Path::new(NO_SYSFS)).unwrap();
-        assert_eq!(card.device, "/dev/sdb1");
         assert_eq!(card.mount, Some(PathBuf::from("/run/media/<user>/SANSA")));
         assert_eq!(
             card.drive.as_deref(),

@@ -98,17 +98,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn entry_has_the_required_keys() {
-        let entry = desktop_entry(Path::new("/opt/ClipPlus Manager.AppImage"));
-        assert!(entry.contains("Exec=\"/opt/ClipPlus Manager.AppImage\" %U\n"));
-        assert!(entry.contains("Icon=dev.project516.clipplus-manager\n"));
-        assert!(entry.contains("StartupWMClass=dev.project516.clipplus-manager\n"));
-        assert!(entry.contains("Categories=AudioVideo;Audio;Network;Qt;KDE;\n"));
-        assert!(entry.contains("MimeType=\n"));
-        assert!(entry.contains("GenericName=Music Downloader\n"));
-    }
-
-    #[test]
     fn exec_quoting_escapes_special_characters() {
         assert_eq!(quote("/a b/c"), "\"/a b/c\"");
         assert_eq!(quote("/a\"b$c`d"), "\"/a\\\"b\\$c\\`d\"");

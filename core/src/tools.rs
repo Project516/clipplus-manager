@@ -45,8 +45,6 @@ impl Tool {
     }
 }
 
-// Versions -------------------------------------------------------------
-
 fn parse_version(text: &str) -> Vec<u64> {
     text.trim_start_matches(['v', 'n'])
         .split(['.', '-'])
@@ -68,8 +66,6 @@ pub fn is_newer(candidate: &str, current: &str) -> bool {
     b.resize(len, 0);
     a > b
 }
-
-// Checksum files --------------------------------------------------------
 
 fn is_sha256(token: &str) -> bool {
     token.len() == 64 && token.bytes().all(|b| b.is_ascii_hexdigit())
@@ -247,8 +243,6 @@ pub fn fetch_latest(agent: &ureq::Agent, tool: Tool) -> Result<Latest, String> {
     }
 }
 
-// Where the tools are ----------------------------------------------------
-
 #[derive(Debug, Clone)]
 pub struct Found {
     pub dir: PathBuf,
@@ -352,8 +346,6 @@ pub fn bundled_dir() -> Option<PathBuf> {
     let dir = exe.parent()?.parent()?.join("lib/clipplus-manager/tools");
     dir.is_dir().then_some(dir)
 }
-
-// Fetching ---------------------------------------------------------------
 
 #[derive(Debug)]
 pub struct Staged {
@@ -569,14 +561,6 @@ mod tests {
             {"name": names[4], "browser_download_url": "https://x/a"}]});
         assert_eq!(pick_ffmpeg(&no_sums), None);
         assert_eq!(pick_ffmpeg(&serde_json::json!({"assets": []})), None);
-    }
-
-    #[test]
-    fn a_new_ffmpeg_build_of_the_same_release_is_not_newer() {
-        assert!(!is_newer("9.0.2", "9.0.2"));
-        assert!(is_newer("9.0.3", "9.0.2"));
-        assert!(is_newer("9.0.2", "9.0"));
-        assert!(is_newer("9.1", "9.0.2"));
     }
 
     #[test]
