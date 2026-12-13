@@ -38,7 +38,7 @@ jobs:
           printf 'rust=%s\nweb=%s\n' "$rust" "$web" | tee -a "$GITHUB_OUTPUT"
 
   # Skipped inside build.yml, so the required "build / CI" check still reports.
-  # Builds when changes fails, so a broken filter never passes untested code.
+  # !cancelled() drops the implicit success() check, so a failed filter still builds.
   build:
     needs: changes
     if: ${{ !cancelled() }}
