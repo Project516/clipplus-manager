@@ -21,6 +21,7 @@ jobs:
       rust: ${{ steps.diff.outputs.rust }}
       web: ${{ steps.diff.outputs.web }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: diff
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,6 +36,8 @@ jobs:
             grep -qvE '^web/|^LICENSE$|^renovate\.json$|^\.github/dependabot\.yml$|^\.github/workflows/pages\.yml$|\.md$' <<<"$files" || rust=false
             grep -qE '^web/|^\.github/workflows/ci\.yml$' <<<"$files" || web=false
           fi
+          # The repo lint also covers docs and web/. A failure forces the build, whose lint step fails the required check.
+          scripts/lint.sh || rust=true
           printf 'rust=%s\nweb=%s\n' "$rust" "$web" | tee -a "$GITHUB_OUTPUT"
 
   # Skipped inside build.yml, so the required "build / CI" check still reports.
