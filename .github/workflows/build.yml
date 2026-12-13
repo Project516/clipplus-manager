@@ -7,12 +7,17 @@ on:
         description: Version to put in the AppImage
         type: string
         default: ""
+      skip:
+        description: Report the job as skipped without building
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   CI:
+    if: ${{ !inputs.skip }}
     runs-on: ubuntu-latest
     container:
       # The AppImage links the host Qt, so keep this on the same Fedora release as the supported desktop.
@@ -21,11 +26,18 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       CARGO_INCREMENTAL: "0"
     steps:
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /var/cache/libdnf5
+          key: dnf-fedora-45-${{ github.sha }}
+          restore-keys: dnf-fedora-45-
+
       - name: Install build dependencies
         # Fedora mirrors fail now and then; retry with a fresh mirror pick.
+        # qt-build-utils links with mold; GNU ld fails on the Qt objects.
         run: |
           for attempt in 1 2 3; do
-            dnf install -y --setopt=install_weak_deps=False --setopt=retries=10 \
+            dnf install -y --setopt=install_weak_deps=False --setopt=retries=10 --setopt=keepcache=True \
               gcc gcc-c++ rust cargo clippy rustfmt \
               qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kirigami qqc2-desktop-style \
               curl jq unzip tar xz xz-devel squashfs-tools git findutils file which pkgconf-pkg-config mold \
@@ -35,12 +47,28 @@ jobs:
           done
           exit 1
 
+      # Drops RPMs that are no longer installed, so the cache does not grow with each update.
+      - name: Prune the dnf cache
+        id: dnf
+        if: github.ref == 'refs/heads/master'
+        run: |
+          rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm\n' | sort >/tmp/installed
+          find /var/cache/libdnf5 -name '*.rpm' | while read -r f; do grep -qxF "${f##*/}" /tmp/installed || rm "$f"; done
+          echo "key=dnf-fedora-45-$(sha256sum </tmp/installed | cut -c1-16)" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref == 'refs/heads/master'
+        with:
+          path: /var/cache/libdnf5
+          key: ${{ steps.dnf.outputs.key }}
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          # PRs and master share one cache, so a PR starts warm.
+          # PRs and tags can only restore their own ref's caches or master's.
           shared-key: fedora-45
+          save-if: ${{ github.ref == 'refs/heads/master' }}
           cache-on-failure: true
 
       - name: Check formatting

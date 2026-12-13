@@ -40,7 +40,10 @@ chmod 755 "$dir/deno"
 deno_version=${tag#v}
 
 # ffmpeg: the newest stable branch build in the newest dated release
-releases=$(curl -fsSL -H 'Accept: application/vnd.github+json' \
+# Anonymous API calls share a small per-IP limit, which CI runners hit.
+auth=()
+[ -z "${GITHUB_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+releases=$(curl -fsSL -H 'Accept: application/vnd.github+json' "${auth[@]}" \
   "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases?per_page=5")
 pick=$(jq -r '
   [.[] | select(.tag_name | startswith("autobuild-"))][0].assets as $assets
