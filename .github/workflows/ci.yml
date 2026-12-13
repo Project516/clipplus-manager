@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  # Fills the Rust cache that PRs restore.
+  push:
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
