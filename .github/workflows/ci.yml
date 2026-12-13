@@ -15,9 +15,38 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.diff.outputs.rust }}
+      web: ${{ steps.diff.outputs.web }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        # The compare API lists at most 300 files. Past that, or on an error, run everything.
+        run: |
+          rust=true web=true
+          if [ -n "$BASE" ] && files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[].filename') \
+            && [ "$(wc -l <<<"$files")" -lt 300 ]; then
+            echo "$files"
+            grep -qvE '^web/|^LICENSE$|^renovate\.json$|^\.github/dependabot\.yml$|^\.github/workflows/pages\.yml$|\.md$' <<<"$files" || rust=false
+            grep -qE '^web/|^\.github/workflows/ci\.yml$' <<<"$files" || web=false
+          fi
+          printf 'rust=%s\nweb=%s\n' "$rust" "$web" | tee -a "$GITHUB_OUTPUT"
+
+  # Skipped inside build.yml, so the required "build / CI" check still reports.
   build:
+    needs: changes
     uses: ./.github/workflows/build.yml
+    with:
+      skip: ${{ needs.changes.outputs.rust != 'true' }}
+
   web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
