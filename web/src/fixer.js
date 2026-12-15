@@ -72,17 +72,12 @@ export function verify(info, tagBytes, ext) {
   return undefined;
 }
 
-let probes = 0;
-
-// A failed probe writes no output file, so reading a fresh one is the check.
 async function probe(ffmpeg, file) {
-  const output = `probe-${(probes += 1)}.json`;
-  await ffmpeg.ffprobe(['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file, '-o', output]);
-  try {
-    return parseProbe(new TextDecoder().decode(await ffmpeg.readFile(output)));
-  } catch {
+  const output = 'probe.json';
+  if (await ffmpeg.ffprobe(['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file, '-o', output]) !== 0) {
     throw new Error('The song could not be read.');
   }
+  return parseProbe(new TextDecoder().decode(await ffmpeg.readFile(output)));
 }
 
 // Tags to write, like fix_with_metadata: the given title and artist win, and a blank album falls back to the artist.
