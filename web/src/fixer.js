@@ -74,7 +74,7 @@ export function verify(info, tagBytes, ext) {
 
 let probes = 0;
 
-// ffprobe in @ffmpeg/core 0.12.10 returns -1 even on success, so a fresh output file is the signal.
+// A failed probe writes no output file, so reading a fresh one is the check.
 async function probe(ffmpeg, file) {
   const output = `probe-${(probes += 1)}.json`;
   await ffmpeg.ffprobe(['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file, '-o', output]);
@@ -94,7 +94,7 @@ export function tagArgs(info, metadata) {
   return tags.flatMap(([key, value]) => ['-metadata', `${key}=${value}`]);
 }
 
-// ffmpeg is an @ffmpeg/ffmpeg instance, or anything with the same four methods.
+// ffmpeg is an @project516/ffmpeg-wasm instance, or anything with the same four methods.
 // metadata is optional: { title, artist, album }.
 export async function fixForSansa(ffmpeg, bytes, extension, metadata) {
   const input = `input.${extension}`;

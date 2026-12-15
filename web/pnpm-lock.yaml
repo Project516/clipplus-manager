@@ -166,24 +166,24 @@ importers:
 
   .:
     dependencies:
-      '@ffmpeg/core':
-        specifier: ^0.12.10
-        version: 0.12.10
-      '@ffmpeg/ffmpeg':
-        specifier: ^0.12.15
-        version: 0.12.15
       '@fontsource/atkinson-hyperlegible-next':
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/silkscreen':
         specifier: 5.3.1
         version: 5.3.1
+      '@project516/ffmpeg-wasm':
+        specifier: 0.20.0
+        version: 0.20.0
+      '@project516/ffmpeg-wasm-core':
+        specifier: 0.20.0
+        version: 0.20.0
       '@project516/nicotine-plus-wasm':
         specifier: 0.3.0
         version: 0.3.0
       '@project516/yt-dlp-wasm':
-        specifier: 0.8.0
-        version: 0.8.0
+        specifier: 0.9.1
+        version: 0.9.1
     devDependencies:
       playwright-core:
         specifier: 1.66.0
@@ -350,18 +350,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ffmpeg/core@0.12.10':
-    resolution: {integrity: sha512-dzNplnn2Nxle2c2i2rrDhqcB19q9cglCkWnoMTDN9Q9l3PvdjZWd1HfSPjCNWc/p8Q3CT+Es9fWOR0UhAeYQZA==}
-    engines: {node: '>=16.x'}
-
-  '@ffmpeg/ffmpeg@0.12.15':
-    resolution: {integrity: sha512-1C8Obr4GsN3xw+/1Ww6PFM84wSQAGsdoTuTWPOj2OizsRDLT4CXTaVjPhkw6ARyDus1B9X/L2LiXHqYYsGnRFw==}
-    engines: {node: '>=18.x'}
-
-  '@ffmpeg/types@0.12.4':
-    resolution: {integrity: sha512-k9vJQNBGTxE5AhYDtOYR5rO5fKsspbg51gbcwtbkw2lCdoIILzklulcjJfIDwrtn7XhDeF2M+THwJ2FGrLeV6A==}
-    engines: {node: '>=16.x'}
-
   '@fontsource/atkinson-hyperlegible-next@5.3.1':
     resolution: {integrity: sha512-1rns40sm/+KEdu4BfW71d5UTU/+VzuilnIyPSs/kWNl0hzJs43MPhzD9FlUopzNWK+zLOILcYFauymy8tLJN/A==}
 
@@ -371,16 +359,28 @@ packages:
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
 
-  '@project516/ffmpeg-wasm-core-jspi@0.19.0':
-    resolution: {integrity: sha512-/2Nw2j2plePdBuf78AyqcuFHrNAZaoPkSE0nXmvLbKvsDNxPAHlhxdq6J0VIFifMUqF3CO04MuK5RyOqgbZ/Jg==}
+  '@project516/ffmpeg-wasm-core-jspi@0.20.0':
+    resolution: {integrity: sha512-SBh4CZ3HIAqWYysv/9qymkVej7lkJqYqPhzp1kC/NPf18HzuTxmpd9xzxTFSARpWE5RX8NHRGJ2gKHJnHA/M8w==}
     engines: {node: '>=24'}
+
+  '@project516/ffmpeg-wasm-core@0.20.0':
+    resolution: {integrity: sha512-V3t4ZUooYUFJBzX5VzCZpXELMRt6zVOnPVG/1xpSwv3TykYj7Y2yUUBSBm14eDnncaWr8nsIlaAZUVH+x6uHeA==}
+    engines: {node: '>=20'}
+
+  '@project516/ffmpeg-wasm-types@0.20.0':
+    resolution: {integrity: sha512-rpL/48ygHnfN+tFzxbXDtWKnGgB65EJNwSq9YpN9qL0z0wmMpguibxuoxpo545OxHnrcBepclAwfuhULSEo1Eg==}
+    engines: {node: '>=20'}
+
+  '@project516/ffmpeg-wasm@0.20.0':
+    resolution: {integrity: sha512-9oNa1hezRpAVJDnp4d2Y+++0GnQsIcpwfooFsRbzIYLBjga9lhZiIf8PiQ794q0uI1M7IXrpAuPcOHGwGha9ng==}
+    engines: {node: '>=20.6.0'}
 
   '@project516/nicotine-plus-wasm@0.3.0':
     resolution: {integrity: sha512-bcCpVcWGg89xpfvG8xDUHZI0FqJRYYX4HIWlAHDW3eE1hM7FRwVG1uoGlBFuIDUvZ+lDM8FZkOp4A0XucrpR5g==}
     engines: {node: '>=22.14'}
 
-  '@project516/yt-dlp-wasm@0.8.0':
-    resolution: {integrity: sha512-82RPTdWV9kEB5eIaMO/PA6kWxYy1sXCS4FrLFNCA5+ABp1vUWDSt5SfIPgnY+a3OtZSMOxPlvxf1zHldCU0gWA==}
+  '@project516/yt-dlp-wasm@0.9.1':
+    resolution: {integrity: sha512-MrWq5W7VeKPUt8CEgiyJngunwZ+RmNFULc9MY0Mfw9Z764HHG6qeqYWgjZ6RNVjVmQTYoHUFwpkn6WVTaDDiCQ==}
     engines: {node: '>=25'}
     hasBin: true
 
@@ -771,21 +771,21 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@ffmpeg/core@0.12.10': {}
-
-  '@ffmpeg/ffmpeg@0.12.15':
-    dependencies:
-      '@ffmpeg/types': 0.12.4
-
-  '@ffmpeg/types@0.12.4': {}
-
   '@fontsource/atkinson-hyperlegible-next@5.3.1': {}
 
   '@fontsource/silkscreen@5.3.1': {}
 
   '@oxc-project/types@0.161.0': {}
 
-  '@project516/ffmpeg-wasm-core-jspi@0.19.0': {}
+  '@project516/ffmpeg-wasm-core-jspi@0.20.0': {}
+
+  '@project516/ffmpeg-wasm-core@0.20.0': {}
+
+  '@project516/ffmpeg-wasm-types@0.20.0': {}
+
+  '@project516/ffmpeg-wasm@0.20.0':
+    dependencies:
+      '@project516/ffmpeg-wasm-types': 0.20.0
 
   '@project516/nicotine-plus-wasm@0.3.0':
     dependencies:
@@ -794,9 +794,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@project516/yt-dlp-wasm@0.8.0':
+  '@project516/yt-dlp-wasm@0.9.1':
     dependencies:
-      '@project516/ffmpeg-wasm-core-jspi': 0.19.0
+      '@project516/ffmpeg-wasm-core-jspi': 0.20.0
       pyodide: 314.0.8
     transitivePeerDependencies:
       - bufferutil

@@ -68,7 +68,7 @@ test('FFmpeg WebAssembly fixes cover art, hi-res FLAC, and surround audio', asyn
   // The core expects a worker location even when the test supplies the WASM bytes.
   globalThis.self = { location: { href: import.meta.url } };
   t.after(() => delete globalThis.self);
-  const core = await require('@ffmpeg/core')({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
+  const core = await require('@project516/ffmpeg-wasm-core')({ wasmBinary: await readFile(require.resolve('@project516/ffmpeg-wasm-core/wasm')) });
   const run = (command, args) => {
     core.setTimeout(-1);
     core[command](...args);

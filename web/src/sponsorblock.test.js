@@ -20,7 +20,7 @@ test('FFmpeg WebAssembly cuts the marked samples and joins the remaining audio',
   // The core expects a worker location even when the test supplies the WASM bytes.
   globalThis.self = { location: { href: import.meta.url } };
   try {
-    const ffmpeg = await require('@ffmpeg/core')({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
+    const ffmpeg = await require('@project516/ffmpeg-wasm-core')({ wasmBinary: await readFile(require.resolve('@project516/ffmpeg-wasm-core/wasm')) });
     const bytesPerSecond = 16000;
     const before = Buffer.alloc(3 * bytesPerSecond, 0x10);
     const marked = Buffer.alloc(4 * bytesPerSecond, 0x20);
