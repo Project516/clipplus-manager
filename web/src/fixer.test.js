@@ -114,4 +114,7 @@ test('FFmpeg WebAssembly fixes cover art, hi-res FLAC, and surround audio', asyn
   const surroundAudio = (await probe(surround.bytes, 'mp3')).audio;
   assert.equal(surroundAudio.channels, 2);
   assert.equal(surroundAudio.rate, 44100);
+
+  // probe.json from the songs above is still there, so this also checks a stale result is not read back.
+  await assert.rejects(fixForSansa(ffmpeg, new TextEncoder().encode('not audio'), 'mp3'), /could not be read/);
 });
