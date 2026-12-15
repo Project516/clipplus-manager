@@ -9,12 +9,12 @@
     "test:browser": "vite build && vite build --mode fixture && node --test test-browser/soulseek.mjs test-browser/relay.mjs"
   },
   "dependencies": {
-    "@ffmpeg/core": "^0.12.10",
-    "@ffmpeg/ffmpeg": "^0.12.15",
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",
     "@fontsource/silkscreen": "5.3.1",
+    "@project516/ffmpeg-wasm": "0.20.0",
+    "@project516/ffmpeg-wasm-core": "0.20.0",
     "@project516/nicotine-plus-wasm": "0.3.0",
-    "@project516/yt-dlp-wasm": "0.8.0"
+    "@project516/yt-dlp-wasm": "0.9.1"
   },
   "devDependencies": {
     "playwright-core": "1.66.0",

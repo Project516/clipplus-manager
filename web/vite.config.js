@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 // The fixture build swaps the Soulseek client for a mock so browser tests stay offline.
 export default defineConfig(({ mode }) => ({
   base: './',
-  optimizeDeps: { exclude: ['@project516/nicotine-plus-wasm', '@project516/yt-dlp-wasm', '@ffmpeg/ffmpeg'] },
+  optimizeDeps: { exclude: ['@project516/nicotine-plus-wasm', '@project516/yt-dlp-wasm', '@project516/ffmpeg-wasm'] },
   worker: { format: 'es' },
   assetsInclude: ['**/*.whl'],
   resolve: mode === 'fixture'
