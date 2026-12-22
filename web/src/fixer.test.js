@@ -63,12 +63,9 @@ test('writes the given tags and falls back to the artist as album', () => {
   assert.deepEqual(tagArgs(info({ artist: 'Tagged' }), { title: 'Song', artist: ' ' }), tag(['title', 'Song'], ['artist', ' ']));
 });
 
-test('FFmpeg WebAssembly fixes cover art, hi-res FLAC, and surround audio', async (t) => {
+test('FFmpeg WebAssembly fixes cover art, hi-res FLAC, and surround audio', async () => {
   const require = createRequire(import.meta.url);
-  // The core expects a worker location even when the test supplies the WASM bytes.
-  globalThis.self = { location: { href: import.meta.url } };
-  t.after(() => delete globalThis.self);
-  const core = await require('@project516/ffmpeg-wasm-core')({ wasmBinary: await readFile(require.resolve('@project516/ffmpeg-wasm-core/wasm')) });
+  const core = await require('@project516/ffmpeg-wasm-core')();
   const run = (command, args) => {
     core.setTimeout(-1);
     core[command](...args);
