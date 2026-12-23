@@ -4,8 +4,8 @@ allowBuilds:
 # Allow the pinned first-party release during its first day on npm.
 minimumReleaseAgeExclude:
   - '@project516/nicotine-plus-wasm@0.3.0'
-  - '@project516/ffmpeg-wasm@0.20.0'
-  - '@project516/ffmpeg-wasm-core@0.20.0'
-  - '@project516/ffmpeg-wasm-core-jspi@0.20.0'
-  - '@project516/ffmpeg-wasm-types@0.20.0'
-  - '@project516/yt-dlp-wasm@0.9.1'
+  - '@project516/ffmpeg-wasm@0.22.0'
+  - '@project516/ffmpeg-wasm-core@0.22.0'
+  - '@project516/ffmpeg-wasm-core-jspi@0.22.0'
+  - '@project516/ffmpeg-wasm-types@0.22.0'
+  - '@project516/yt-dlp-wasm@0.9.3'

@@ -173,17 +173,17 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@project516/ffmpeg-wasm':
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.22.0
+        version: 0.22.0
       '@project516/ffmpeg-wasm-core':
-        specifier: 0.20.0
-        version: 0.20.0
+        specifier: 0.22.0
+        version: 0.22.0
       '@project516/nicotine-plus-wasm':
         specifier: 0.3.0
         version: 0.3.0
       '@project516/yt-dlp-wasm':
-        specifier: 0.9.1
-        version: 0.9.1
+        specifier: 0.9.3
+        version: 0.9.3
     devDependencies:
       playwright-core:
         specifier: 1.66.1
@@ -359,28 +359,28 @@ packages:
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
 
-  '@project516/ffmpeg-wasm-core-jspi@0.20.0':
-    resolution: {integrity: sha512-SBh4CZ3HIAqWYysv/9qymkVej7lkJqYqPhzp1kC/NPf18HzuTxmpd9xzxTFSARpWE5RX8NHRGJ2gKHJnHA/M8w==}
+  '@project516/ffmpeg-wasm-core-jspi@0.22.0':
+    resolution: {integrity: sha512-0d/NW8pN6nn7XqKuENDGhKAYhDNdJbuA7QchEKEdv9kvMu6e99ZMgiePGCAnTE/7T1R2kh8d7TzG2e+WgE0npg==}
     engines: {node: '>=24'}
 
-  '@project516/ffmpeg-wasm-core@0.20.0':
-    resolution: {integrity: sha512-V3t4ZUooYUFJBzX5VzCZpXELMRt6zVOnPVG/1xpSwv3TykYj7Y2yUUBSBm14eDnncaWr8nsIlaAZUVH+x6uHeA==}
+  '@project516/ffmpeg-wasm-core@0.22.0':
+    resolution: {integrity: sha512-jwGeRveaXn+uM6U1lGdxUm8bpNoVRBk+E9yYnmP3ClfmmCSuYhS+6XBtMCx6gw1quOtOCLeWn4/HK6rrEI/RrA==}
     engines: {node: '>=20'}
 
-  '@project516/ffmpeg-wasm-types@0.20.0':
-    resolution: {integrity: sha512-rpL/48ygHnfN+tFzxbXDtWKnGgB65EJNwSq9YpN9qL0z0wmMpguibxuoxpo545OxHnrcBepclAwfuhULSEo1Eg==}
+  '@project516/ffmpeg-wasm-types@0.22.0':
+    resolution: {integrity: sha512-hGxF3nrjA5af66RUePYIi44ChrQxNNnZHNCvqeON+LdA6q0261zsxLbqKj9qvQCwH5njaLMGdowCag5c+yGjwQ==}
     engines: {node: '>=20'}
 
-  '@project516/ffmpeg-wasm@0.20.0':
-    resolution: {integrity: sha512-9oNa1hezRpAVJDnp4d2Y+++0GnQsIcpwfooFsRbzIYLBjga9lhZiIf8PiQ794q0uI1M7IXrpAuPcOHGwGha9ng==}
+  '@project516/ffmpeg-wasm@0.22.0':
+    resolution: {integrity: sha512-lAX0WW5ry6sFcxv/gw+zZ7+AxYmU3bk1ebnez5Dj+fAiSBqrkuBgom598/KW6HComu+zvrBfAmrFQL3YvjkpjQ==}
     engines: {node: '>=20.6.0'}
 
   '@project516/nicotine-plus-wasm@0.3.0':
     resolution: {integrity: sha512-bcCpVcWGg89xpfvG8xDUHZI0FqJRYYX4HIWlAHDW3eE1hM7FRwVG1uoGlBFuIDUvZ+lDM8FZkOp4A0XucrpR5g==}
     engines: {node: '>=22.14'}
 
-  '@project516/yt-dlp-wasm@0.9.1':
-    resolution: {integrity: sha512-MrWq5W7VeKPUt8CEgiyJngunwZ+RmNFULc9MY0Mfw9Z764HHG6qeqYWgjZ6RNVjVmQTYoHUFwpkn6WVTaDDiCQ==}
+  '@project516/yt-dlp-wasm@0.9.3':
+    resolution: {integrity: sha512-KMqVoA58LybhI38II7E3NbIRCHtAO0Auu0kstEDS68bnCPgE6Pi3Zu7DRMIJwDvov+LkGorSDVSH8edT++EgoA==}
     engines: {node: '>=25'}
     hasBin: true
 
@@ -777,15 +777,15 @@ snapshots:
 
   '@oxc-project/types@0.163.0': {}
 
-  '@project516/ffmpeg-wasm-core-jspi@0.20.0': {}
+  '@project516/ffmpeg-wasm-core-jspi@0.22.0': {}
 
-  '@project516/ffmpeg-wasm-core@0.20.0': {}
+  '@project516/ffmpeg-wasm-core@0.22.0': {}
 
-  '@project516/ffmpeg-wasm-types@0.20.0': {}
+  '@project516/ffmpeg-wasm-types@0.22.0': {}
 
-  '@project516/ffmpeg-wasm@0.20.0':
+  '@project516/ffmpeg-wasm@0.22.0':
     dependencies:
-      '@project516/ffmpeg-wasm-types': 0.20.0
+      '@project516/ffmpeg-wasm-types': 0.22.0
 
   '@project516/nicotine-plus-wasm@0.3.0':
     dependencies:
@@ -794,9 +794,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@project516/yt-dlp-wasm@0.9.1':
+  '@project516/yt-dlp-wasm@0.9.3':
     dependencies:
-      '@project516/ffmpeg-wasm-core-jspi': 0.20.0
+      '@project516/ffmpeg-wasm-core-jspi': 0.22.0
       pyodide: 314.0.8
     transitivePeerDependencies:
       - bufferutil
