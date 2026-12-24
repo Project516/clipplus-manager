@@ -11,10 +11,10 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",
     "@fontsource/silkscreen": "5.3.1",
-    "@project516/ffmpeg-wasm": "0.22.0",
-    "@project516/ffmpeg-wasm-core": "0.22.0",
+    "@project516/ffmpeg-wasm": "0.23.0",
+    "@project516/ffmpeg-wasm-core": "0.23.0",
     "@project516/nicotine-plus-wasm": "0.3.0",
-    "@project516/yt-dlp-wasm": "0.9.3"
+    "@project516/yt-dlp-wasm": "0.9.4"
   },
   "devDependencies": {
     "playwright-core": "1.66.1",
