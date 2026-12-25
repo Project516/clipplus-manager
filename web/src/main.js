@@ -1,6 +1,7 @@
 import './style.css';
 import { createYtDlp } from '@project516/yt-dlp-wasm';
 import { FFmpeg, ffmpegCore } from './ffmpeg.js';
+import { setMeter } from './dom.js';
 import { explain, offerSave, releaseSave, safeName, validateMp3 } from './output.js';
 import { sponsorBlockAudioArgs, sponsorBlockLookup } from './sponsorblock.js';
 
@@ -35,12 +36,7 @@ function screen(title, detail = '', fraction, message = false) {
   $('#screen-title').textContent = title;
   $('#screen-detail').classList.toggle('message', message);
   $('#screen-detail').textContent = detail;
-  meter.hidden = fraction === undefined;
-  meter.classList.toggle('busy', fraction === null);
-  const value = Math.round(Math.min(1, Math.max(0, fraction ?? 0)) * 100);
-  $('#meter-fill').style.width = fraction === null ? '' : `${value}%`;
-  if (fraction == null) meter.removeAttribute('aria-valuenow');
-  else meter.setAttribute('aria-valuenow', value);
+  setMeter(meter, fraction);
 }
 
 try {

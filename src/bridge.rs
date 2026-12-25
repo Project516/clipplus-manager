@@ -237,7 +237,7 @@ pub mod qobject {
 }
 
 use crate::{INITIAL_LINKS, INSTANCE};
-use clipplus_manager_core::engine::{self, Emit, Engine, JobView, UiEvent};
+use clipplus_manager_core::engine::{self, Emit, Engine, JobView, RockboxJob, UiEvent};
 use clipplus_manager_core::instance::{Command, Instance};
 use clipplus_manager_core::paths::Dirs;
 use clipplus_manager_core::player::{Firmware, PlayerState};
@@ -567,29 +567,13 @@ impl qobject::Backend {
             use clipplus_manager_core::musicbrainz;
             let result = if albums {
                 musicbrainz::search_albums(&query).map(|rows| {
-                    let values = rows
-                        .iter()
-                        .map(|a| {
-                            serde_json::json!({
-                                "title": a.title, "artist": a.artist,
-                                "year": a.year, "tracks": a.tracks
-                            })
-                        })
-                        .collect();
-                    (Vec::new(), rows, values)
+                    let json = serde_json::json!(rows).to_string();
+                    (Vec::new(), rows, json)
                 })
             } else {
                 musicbrainz::search(&query).map(|rows| {
-                    let values = rows
-                        .iter()
-                        .map(|r| {
-                            serde_json::json!({
-                                "title": r.title, "artist": r.artist,
-                                "release": r.release, "length": r.length_ms
-                            })
-                        })
-                        .collect();
-                    (rows, Vec::new(), values)
+                    let json = serde_json::json!(rows).to_string();
+                    (rows, Vec::new(), json)
                 })
             };
             let _ = qt.queue(move |mut backend| {
@@ -598,12 +582,10 @@ impl qobject::Backend {
                 }
                 backend.as_mut().set_searching(false);
                 match result {
-                    Ok((music, albums, values)) => {
+                    Ok((music, albums, json)) => {
                         backend.as_mut().rust_mut().music_rows = music;
                         backend.as_mut().rust_mut().album_rows = albums;
-                        backend.set_search_results(QString::from(
-                            &serde_json::Value::Array(values).to_string(),
-                        ));
+                        backend.set_search_results(QString::from(&json));
                     }
                     Err(error) => backend.set_search_error(QString::from(&error)),
                 }
@@ -742,55 +724,55 @@ impl qobject::Backend {
 
     fn rockbox_update(&self) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_update();
+            engine.queue_rockbox(RockboxJob::Update);
         }
     }
 
     fn rockbox_rollback(&self) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_rollback();
+            engine.queue_rockbox(RockboxJob::Rollback);
         }
     }
 
     fn rockbox_install_fonts(&self) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_install_fonts();
+            engine.queue_rockbox(RockboxJob::Fonts);
         }
     }
 
     fn rockbox_install_voice(&self) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_install_voice();
+            engine.queue_rockbox(RockboxJob::Voice);
         }
     }
 
     fn rockbox_install_theme(&self, id: &QString) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_install_theme(&id.to_string());
+            engine.queue_rockbox(RockboxJob::Theme(id.to_string()));
         }
     }
 
     fn rockbox_uninstall(&self, full: bool) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_uninstall(full);
+            engine.queue_rockbox(RockboxJob::Uninstall(full));
         }
     }
 
     fn rockbox_install_bootloader(&self) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_install_bootloader();
+            engine.queue_rockbox(RockboxJob::Bootloader);
         }
     }
 
     fn rockbox_restore_stock(&self) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_restore_stock();
+            engine.queue_rockbox(RockboxJob::RestoreStock);
         }
     }
 
     fn rockbox_install_first(&self) {
         if let Some(engine) = self.engine() {
-            engine.rockbox_install_first();
+            engine.queue_rockbox(RockboxJob::FirstInstall);
         }
     }
 
@@ -822,7 +804,7 @@ impl qobject::Backend {
         // The engine re-reads the file after the write and corrects this value.
         self.as_mut().set_database_auto_update(on);
         if let Some(engine) = self.engine() {
-            engine.set_database_autoupdate(on);
+            engine.queue_rockbox(RockboxJob::Autoupdate(on));
         }
     }
 

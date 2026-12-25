@@ -1,6 +1,6 @@
 //! Recording and album search using the MusicBrainz web service.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
 use std::collections::HashSet;
 use std::sync::{Mutex, OnceLock};
@@ -9,18 +9,21 @@ use std::time::{Duration, Instant};
 const RECORDINGS: &str = "https://musicbrainz.org/ws/2/recording/";
 const RELEASES: &str = "https://musicbrainz.org/ws/2/release/";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Recording {
+    #[serde(skip)]
     pub id: String,
     pub title: String,
     pub artist: String,
     pub release: Option<String>,
+    #[serde(rename = "length")]
     pub length_ms: Option<u64>,
 }
 
 /// One release group, such as a studio album and all its editions.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Album {
+    #[serde(skip)]
     pub id: String,
     pub title: String,
     pub artist: String,

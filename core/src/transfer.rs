@@ -1,9 +1,9 @@
 //! Copies an outbox file into the card's Tracks folder and checks the copy.
 //! Only files this module wrote are ever deleted there.
 
-use crate::fixer::temp_name;
+use crate::fixer::{publish, temp_name};
 use crate::rules;
-use rustix::fs::{Advice, CWD, RenameFlags, fadvise, renameat_with, statvfs};
+use rustix::fs::{Advice, fadvise, statvfs};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read};
 use std::os::unix::fs::MetadataExt;
@@ -154,29 +154,6 @@ fn copy_with_temp(
         }
     }
     result
-}
-
-fn publish(temp: &Path, tracks: &Path, stem: &str, ext: &str) -> io::Result<PathBuf> {
-    for number in 1.. {
-        let target = tracks.join(rules::numbered_name(stem, ext, number));
-        let result = match renameat_with(CWD, temp, CWD, &target, RenameFlags::NOREPLACE) {
-            Ok(()) => Ok(()),
-            Err(rustix::io::Errno::INVAL) => {
-                if target.exists() {
-                    Err(io::ErrorKind::AlreadyExists.into())
-                } else {
-                    fs::rename(temp, &target)
-                }
-            }
-            Err(e) => Err(io::Error::from_raw_os_error(e.raw_os_error())),
-        };
-        match result {
-            Ok(()) => return Ok(target),
-            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(e),
-        }
-    }
-    unreachable!()
 }
 
 #[cfg(test)]

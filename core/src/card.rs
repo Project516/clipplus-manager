@@ -173,23 +173,6 @@ fn first(found: &[(Kind, CardInfo)], want: Kind) -> Option<CardInfo> {
         .map(|(_, info)| info.clone())
 }
 
-/// The first vfat filesystem labeled SANSA, or on the "SD Card Slot" drive.
-#[cfg(test)]
-pub fn find_card(objects: &Objects, sysfs: &Path) -> Option<CardInfo> {
-    first(&volumes_of(objects, sysfs, &|_| false), Kind::Card)
-}
-
-/// The player's internal drive. It must sit on USB device 0781:74d1, and
-/// then the drive model, the stock label or the Rockbox files pick it.
-#[cfg(test)]
-pub fn find_internal(
-    objects: &Objects,
-    sysfs: &Path,
-    has_rockbox: &dyn Fn(&Path) -> bool,
-) -> Option<CardInfo> {
-    first(&volumes_of(objects, sysfs, has_rockbox), Kind::Internal)
-}
-
 pub fn find_volumes(
     objects: &Objects,
     sysfs: &Path,
@@ -426,6 +409,21 @@ fn relevant(message: &zbus::Message) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The first vfat filesystem labeled SANSA, or on the "SD Card Slot" drive.
+    fn find_card(objects: &Objects, sysfs: &Path) -> Option<CardInfo> {
+        first(&volumes_of(objects, sysfs, &|_| false), Kind::Card)
+    }
+
+    /// The player's internal drive. It must sit on USB device 0781:74d1, and
+    /// then the drive model, the stock label or the Rockbox files pick it.
+    fn find_internal(
+        objects: &Objects,
+        sysfs: &Path,
+        has_rockbox: &dyn Fn(&Path) -> bool,
+    ) -> Option<CardInfo> {
+        first(&volumes_of(objects, sysfs, has_rockbox), Kind::Internal)
+    }
 
     fn value<'a, T: Into<Value<'a>>>(v: T) -> OwnedValue {
         OwnedValue::try_from(v.into()).unwrap()

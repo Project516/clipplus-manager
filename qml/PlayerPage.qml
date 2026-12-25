@@ -9,21 +9,14 @@ Kirigami.ScrollablePage {
 
     required property Backend backend
 
-    // Sizes are bytes, -1 means unknown and hides the card.
-    readonly property real internalTotal: backend.internalTotal
-    readonly property real internalFree: backend.internalFree
-    readonly property real sdTotal: backend.sdTotal
-    readonly property real sdFree: backend.sdFree
     // "stock", "rockbox", or "" while unknown. Hides the firmware section.
     readonly property string firmware: backend.firmwareKind === "stock-rockbox" ? "stock" : backend.firmwareKind
-    readonly property string firmwareVersion: backend.firmwareVersion
-    readonly property bool mtpMode: backend.playerMtp
-    readonly property bool bootloaderPending: backend.bootloaderPending
 
     readonly property CardState cardState: CardState {
         kind: page.backend.cardKind
     }
-    readonly property bool hasStorage: (internalTotal > 0 && internalFree >= 0) || (sdTotal > 0 && sdFree >= 0)
+    // Sizes are bytes, -1 means unknown and hides the card.
+    readonly property bool hasStorage: (backend.internalTotal > 0 && backend.internalFree >= 0) || (backend.sdTotal > 0 && backend.sdFree >= 0)
 
     signal openDownloads
     signal openRockbox
@@ -61,12 +54,12 @@ Kirigami.ScrollablePage {
                 RowLayout {
                     spacing: Kirigami.Units.smallSpacing
                     Kirigami.Badge {
-                        text: page.mtpMode ? "MTP mode" : page.cardState.label
-                        type: page.mtpMode ? Kirigami.Badge.Type.Warning : page.cardState.badgeType
+                        text: page.backend.playerMtp ? "MTP mode" : page.cardState.label
+                        type: page.backend.playerMtp ? Kirigami.Badge.Type.Warning : page.cardState.badgeType
                     }
                     Controls.Label {
                         visible: page.firmware !== ""
-                        text: (page.firmware === "rockbox" ? "Rockbox" : "SanDisk firmware") + (page.firmwareVersion !== "" ? " " + page.firmwareVersion : "")
+                        text: (page.firmware === "rockbox" ? "Rockbox" : "SanDisk firmware") + (page.backend.firmwareVersion !== "" ? " " + page.backend.firmwareVersion : "")
                         color: Kirigami.Theme.disabledTextColor
                         textFormat: Text.PlainText
                     }
@@ -76,7 +69,7 @@ Kirigami.ScrollablePage {
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: page.mtpMode
+            visible: page.backend.playerMtp
             showCloseButton: false
             type: Kirigami.MessageType.Warning
             text: "The player is in MTP mode, so nothing works yet. On the player, open Settings > System Settings > USB Mode and choose MSC. Then plug it in again."
@@ -92,7 +85,7 @@ Kirigami.ScrollablePage {
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: page.bootloaderPending && !page.backend.flashPending
+            visible: page.backend.bootloaderPending && !page.backend.flashPending
             showCloseButton: false
             type: Kirigami.MessageType.Warning
             text: "Eject the player, then unplug it so it can flash the bootloader."
@@ -130,7 +123,7 @@ Kirigami.ScrollablePage {
 
         Controls.Label {
             Layout.fillWidth: true
-            visible: page.cardState.away && !page.mtpMode
+            visible: page.cardState.away && !page.backend.playerMtp
             wrapMode: Text.WordWrap
             text: "Plug in the Sansa Clip+ with its USB cable. Songs copy to it when it appears."
             color: Kirigami.Theme.disabledTextColor
@@ -150,21 +143,21 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
-                    visible: page.internalTotal > 0 && page.internalFree >= 0
+                    visible: page.backend.internalTotal > 0 && page.backend.internalFree >= 0
                     kind: "Internal storage"
                     iconName: "drive-harddisk"
-                    total: page.internalTotal
-                    free: page.internalFree
+                    total: page.backend.internalTotal
+                    free: page.backend.internalFree
                 }
                 DriveCard {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
-                    visible: page.sdTotal > 0 && page.sdFree >= 0
+                    visible: page.backend.sdTotal > 0 && page.backend.sdFree >= 0
                     kind: "microSD card"
                     iconName: "media-flash"
-                    total: page.sdTotal
-                    free: page.sdFree
+                    total: page.backend.sdTotal
+                    free: page.backend.sdFree
                 }
             }
         }
