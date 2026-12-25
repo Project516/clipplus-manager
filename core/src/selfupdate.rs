@@ -2,7 +2,6 @@
 
 use crate::{net, tools};
 use std::fs;
-use std::io::Read;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
@@ -55,11 +54,8 @@ pub fn update_from(
         .ok_or("release has no checksum")?;
 
     // Same folder as the target, so the final rename is atomic.
-    let mut random = [0u8; 16];
-    fs::File::open("/dev/urandom")
-        .and_then(|mut f| f.read_exact(&mut random))
-        .map_err(|e| e.to_string())?;
-    let temp = appimage.with_file_name(format!("{PART}{}.part", net::hex(&random)));
+    let random = net::random_hex::<16>().map_err(|e| e.to_string())?;
+    let temp = appimage.with_file_name(format!("{PART}{random}.part"));
     let mut created = false;
     let result = (|| {
         let got = net::download(agent, &url, &temp)?;

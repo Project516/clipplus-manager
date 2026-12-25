@@ -87,10 +87,7 @@ pub fn install(appimage: &Path, data_home: &Path) -> io::Result<()> {
 }
 
 pub fn data_home() -> PathBuf {
-    match std::env::var_os("XDG_DATA_HOME").filter(|v| !v.is_empty()) {
-        Some(dir) => PathBuf::from(dir),
-        None => PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local/share"),
-    }
+    crate::paths::xdg("XDG_DATA_HOME", ".local/share")
 }
 
 #[cfg(test)]

@@ -320,44 +320,9 @@ impl Engine {
     pub fn rockbox_check(&self) {
         let _ = self.tx.send(Msg::RockboxCheck);
     }
-    /// Installs the newest build of the chosen channel on the player.
-    pub fn rockbox_update(&self) {
-        self.queue_rockbox(RockboxJob::Update);
-    }
-    /// Installs the build that was on the host before the last update.
-    pub fn rockbox_rollback(&self) {
-        self.queue_rockbox(RockboxJob::Rollback);
-    }
-    pub fn rockbox_install_fonts(&self) {
-        self.queue_rockbox(RockboxJob::Fonts);
-    }
-    pub fn rockbox_install_voice(&self) {
-        self.queue_rockbox(RockboxJob::Voice);
-    }
-    /// Installs a theme by the id in a `Themes` event.
-    pub fn rockbox_install_theme(&self, id: &str) {
-        self.queue_rockbox(RockboxJob::Theme(id.into()));
-    }
-    /// Removes what the install log lists. `full` also removes settings and the database.
-    pub fn rockbox_uninstall(&self, full: bool) {
-        self.queue_rockbox(RockboxJob::Uninstall(full));
-    }
-    pub fn set_database_autoupdate(&self, on: bool) {
-        self.queue_rockbox(RockboxJob::Autoupdate(on));
-    }
     /// Unmounts and powers off the player when a firmware file waits on it.
     pub fn eject_player(&self) {
         let _ = self.tx.send(Msg::EjectPlayer);
-    }
-    pub fn rockbox_install_bootloader(&self) {
-        self.queue_rockbox(RockboxJob::Bootloader);
-    }
-    pub fn rockbox_restore_stock(&self) {
-        self.queue_rockbox(RockboxJob::RestoreStock);
-    }
-    /// Rockbox build, then the bootloader, for a player on the stock firmware.
-    pub fn rockbox_install_first(&self) {
-        self.queue_rockbox(RockboxJob::FirstInstall);
     }
     /// Loads the theme list for the installed (or newest) build.
     pub fn rockbox_themes(&self) {
@@ -366,7 +331,7 @@ impl Engine {
     pub fn set_rockbox_channel(&self, channel: Channel) {
         let _ = self.tx.send(Msg::SetRockboxChannel(channel));
     }
-    fn queue_rockbox(&self, job: RockboxJob) {
+    pub fn queue_rockbox(&self, job: RockboxJob) {
         let _ = self.tx.send(Msg::RockboxQueue(job));
     }
     /// Stops running downloads and saves the queue. Waits briefly for that,
@@ -388,15 +353,21 @@ impl Engine {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RockboxJob {
+    /// Installs the newest build of the chosen channel on the player.
     Update,
+    /// Installs the build that was on the host before the last update.
     Rollback,
     Fonts,
     Voice,
+    /// Installs a theme by the id in a `Themes` event.
     Theme(String),
+    /// Removes what the install log lists. `true` also removes settings and the database.
     Uninstall(bool),
+    /// Turns automatic database updates on or off.
     Autoupdate(bool),
     Bootloader,
     RestoreStock,
+    /// Rockbox build, then the bootloader, for a player on the stock firmware.
     FirstInstall,
 }
 
@@ -2039,7 +2010,6 @@ impl Core {
                 if self.card.is_some() {
                     self.free = None;
                     self.mounting = false;
-                    self.ejected_block = None;
                     if !matches!(self.note, Some(CardNote::Safe)) {
                         self.note = None;
                     }
@@ -3150,14 +3120,7 @@ mod tests {
             "the card eject waits too"
         );
 
-        loop {
-            let msg = rig.rx.recv_timeout(Duration::from_secs(5)).unwrap();
-            if matches!(msg, Msg::InternalEjected { .. }) {
-                let core = &mut rig.core;
-                core.handle(msg);
-                break;
-            }
-        }
+        wait_for_player_eject(&mut rig);
         let core = &mut rig.core;
         assert!(!core.rockbox_busy);
         core.start_rockbox();
@@ -3225,13 +3188,7 @@ mod tests {
             result: Ok(UNPLUG_TEXT.into()),
         });
         assert!(core.rockbox_busy, "busy until the eject is over");
-        loop {
-            let msg = rig.rx.recv_timeout(Duration::from_secs(5)).unwrap();
-            if matches!(msg, Msg::InternalEjected { .. }) {
-                rig.core.handle(msg);
-                break;
-            }
-        }
+        wait_for_player_eject(&mut rig);
         let core = &mut rig.core;
         assert!(!core.rockbox_busy && core.flash_pending);
         {

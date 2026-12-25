@@ -1,48 +1,13 @@
 //! Runs the fixer against small files made with ffmpeg. Skips without ffmpeg, except in CI.
 
+#[macro_use]
+mod common;
+
 use clipplus_manager_core::fixer::{self, Ffmpeg};
 use clipplus_manager_core::rules::{self, ID3_LIMIT};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-
-fn tools() -> Option<Ffmpeg> {
-    let find = |name: &str| {
-        let path = std::env::var_os("PATH")?;
-        std::env::split_paths(&path)
-            .map(|dir| dir.join(name))
-            .find(|p| p.is_file())
-    };
-    let tools = Ffmpeg {
-        ffmpeg: find("ffmpeg")?,
-        ffprobe: find("ffprobe")?,
-    };
-    // The fixtures are mp3 and flac, so a build without LAME cannot make them.
-    let encoders = Command::new(&tools.ffmpeg)
-        .args(["-hide_banner", "-encoders"])
-        .output()
-        .ok()?;
-    String::from_utf8_lossy(&encoders.stdout)
-        .contains("libmp3lame")
-        .then_some(tools)
-}
-
-macro_rules! need_ffmpeg {
-    () => {
-        match tools() {
-            Some(t) => t,
-            None => {
-                // CI fetches ffmpeg, so a skip there means the fetch broke.
-                assert!(
-                    std::env::var_os("CI").is_none(),
-                    "ffmpeg with libmp3lame not found"
-                );
-                eprintln!("skipped: ffmpeg with libmp3lame not found");
-                return;
-            }
-        }
-    };
-}
 
 fn run(tools: &Ffmpeg, args: &[&str]) {
     let status = Command::new(&tools.ffmpeg)
@@ -121,7 +86,7 @@ fn mp3_with_cover(tools: &Ffmpeg, dir: &Path) -> PathBuf {
 
 #[test]
 fn applies_selected_recording_metadata() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("input.mp3");
     run(
@@ -174,7 +139,7 @@ fn applies_selected_recording_metadata() {
 
 #[test]
 fn strips_a_huge_cover_from_an_mp3_and_keeps_tags() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = mp3_with_cover(&tools, dir.path());
     assert!(rules::id3_size_of(&input).unwrap() > ID3_LIMIT);
@@ -201,7 +166,7 @@ fn strips_a_huge_cover_from_an_mp3_and_keeps_tags() {
 
 #[test]
 fn keeps_an_existing_album() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("Song.mp3");
     run(
@@ -229,7 +194,7 @@ fn keeps_an_existing_album() {
 
 #[test]
 fn converts_24_bit_48khz_flac_to_cd_quality() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("Hires.flac");
     run(
@@ -259,7 +224,7 @@ fn converts_24_bit_48khz_flac_to_cd_quality() {
 
 #[test]
 fn converts_opus_to_mp3_at_44khz() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("Opus Song.opus");
     run(
@@ -282,7 +247,7 @@ fn converts_opus_to_mp3_at_44khz() {
 
 #[test]
 fn downmixes_surround_flac() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("Surround.flac");
     run(
@@ -314,7 +279,7 @@ fn downmixes_surround_flac() {
 
 #[test]
 fn same_title_twice_gets_two_files() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("Song.mp3");
     run(
@@ -338,7 +303,7 @@ fn same_title_twice_gets_two_files() {
 
 #[test]
 fn a_file_without_audio_fails_and_the_input_stays() {
-    let tools = need_ffmpeg!();
+    let tools = need!(common::tools());
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("Broken.mp3");
     fs::write(&input, b"this is not audio").unwrap();

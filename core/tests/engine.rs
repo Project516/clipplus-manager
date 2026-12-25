@@ -2,20 +2,17 @@
 //! Card detection and updates are off, so no card or network is touched.
 //! Skips without an ffmpeg that has LAME, except in CI.
 
+#[macro_use]
+mod common;
+
 use clipplus_manager_core::engine::{self, Emit, Engine, JobView, Options, UiEvent};
+use clipplus_manager_core::fixer::Ffmpeg;
 use clipplus_manager_core::paths::Dirs;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-
-fn find(name: &str) -> Option<PathBuf> {
-    std::env::split_paths(&std::env::var_os("PATH")?)
-        .map(|dir| dir.join(name))
-        .find(|p| p.is_file())
-}
 
 fn script(path: &Path, body: &str) {
     fs::write(path, format!("#!/bin/sh\n{body}\n")).unwrap();
@@ -62,15 +59,7 @@ struct Rig {
 }
 
 fn rig() -> Option<Rig> {
-    let ffmpeg = find("ffmpeg")?;
-    let ffprobe = find("ffprobe")?;
-    let encoders = Command::new(&ffmpeg)
-        .args(["-hide_banner", "-encoders"])
-        .output()
-        .ok()?;
-    if !String::from_utf8_lossy(&encoders.stdout).contains("libmp3lame") {
-        return None;
-    }
+    let Ffmpeg { ffmpeg, ffprobe } = common::tools()?;
     let root = tempfile::tempdir().unwrap();
     let bundled = root.path().join("bundled");
     fs::create_dir(&bundled).unwrap();
@@ -139,26 +128,9 @@ impl Rig {
     }
 }
 
-macro_rules! rig {
-    () => {
-        match rig() {
-            Some(rig) => rig,
-            None => {
-                // CI fetches ffmpeg, so a skip there means the fetch broke.
-                assert!(
-                    std::env::var_os("CI").is_none(),
-                    "ffmpeg with libmp3lame not found"
-                );
-                eprintln!("skipped: ffmpeg with libmp3lame not found");
-                return;
-            }
-        }
-    };
-}
-
 #[test]
 fn a_link_goes_from_finding_to_waiting_for_the_card() {
-    let rig = rig!();
+    let rig = need!(rig());
     rig.engine
         .add_links(vec!["https://example.test/one".into()]);
     rig.wait("the song to reach the outbox", |jobs| {
@@ -177,7 +149,7 @@ fn a_link_goes_from_finding_to_waiting_for_the_card() {
 
 #[test]
 fn a_playlist_becomes_one_row_per_song() {
-    let rig = rig!();
+    let rig = need!(rig());
     rig.engine
         .add_links(vec!["https://example.test/list".into()]);
     rig.wait("both songs to reach the outbox", |jobs| {
@@ -196,7 +168,7 @@ fn a_playlist_becomes_one_row_per_song() {
 
 #[test]
 fn a_bad_link_fails_on_its_own_row_and_retry_runs_it_again() {
-    let rig = rig!();
+    let rig = need!(rig());
     rig.engine.add_links(vec![
         "https://example.test/bad".into(),
         "https://example.test/ok".into(),
@@ -217,7 +189,7 @@ fn a_bad_link_fails_on_its_own_row_and_retry_runs_it_again() {
 
 #[test]
 fn cancel_stops_a_running_download_and_clear_removes_finished_rows() {
-    let rig = rig!();
+    let rig = need!(rig());
     rig.engine
         .add_links(vec!["https://example.test/slow".into()]);
     rig.wait("the download to start", |jobs| {
@@ -240,7 +212,7 @@ fn cancel_stops_a_running_download_and_clear_removes_finished_rows() {
 
 #[test]
 fn the_queue_survives_a_restart() {
-    let rig = rig!();
+    let rig = need!(rig());
     rig.engine
         .add_links(vec!["https://example.test/one".into()]);
     rig.wait("the song to reach the outbox", |jobs| {
@@ -274,7 +246,7 @@ fn the_queue_survives_a_restart() {
 
 #[test]
 fn shutdown_keeps_a_running_download_resumable() {
-    let rig = rig!();
+    let rig = need!(rig());
     rig.engine
         .add_links(vec!["https://example.test/slow".into()]);
     rig.wait("the download to start", |jobs| {

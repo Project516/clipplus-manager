@@ -235,7 +235,7 @@ pub fn fix_with_metadata(
     result
 }
 
-fn publish(temp: &Path, dir: &Path, stem: &str, ext: &str) -> io::Result<PathBuf> {
+pub(crate) fn publish(temp: &Path, dir: &Path, stem: &str, ext: &str) -> io::Result<PathBuf> {
     for number in 1.. {
         let target = dir.join(rules::numbered_name(stem, ext, number));
         let result = match renameat_with(CWD, temp, CWD, &target, RenameFlags::NOREPLACE) {
