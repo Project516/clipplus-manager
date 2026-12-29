@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "playwright-core": "1.66.1",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   },
   "packageManager": "pnpm@12.18.0"
 }
