@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@fontsource/atkinson-hyperlegible-next':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/silkscreen':
         specifier: 5.3.1
         version: 5.3.1
@@ -350,8 +350,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/atkinson-hyperlegible-next@5.3.1':
-    resolution: {integrity: sha512-1rns40sm/+KEdu4BfW71d5UTU/+VzuilnIyPSs/kWNl0hzJs43MPhzD9FlUopzNWK+zLOILcYFauymy8tLJN/A==}
+  '@fontsource/atkinson-hyperlegible-next@6.0.0':
+    resolution: {integrity: sha512-8/LbQ+4CdxylbHtc16k/XmhUJg03ocktROUukB3yvCSZhtDPOAY1ZBP6diJ0NICBGJGI/g3eo/X4iRyTq+4VLg==}
 
   '@fontsource/silkscreen@5.3.1':
     resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
@@ -771,7 +771,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/atkinson-hyperlegible-next@5.3.1': {}
+  '@fontsource/atkinson-hyperlegible-next@6.0.0': {}
 
   '@fontsource/silkscreen@5.3.1': {}
 
