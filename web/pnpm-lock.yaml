@@ -170,8 +170,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/silkscreen':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@project516/ffmpeg-wasm':
         specifier: 0.23.1
         version: 0.23.1
@@ -353,8 +353,8 @@ packages:
   '@fontsource/atkinson-hyperlegible-next@5.3.1':
     resolution: {integrity: sha512-1rns40sm/+KEdu4BfW71d5UTU/+VzuilnIyPSs/kWNl0hzJs43MPhzD9FlUopzNWK+zLOILcYFauymy8tLJN/A==}
 
-  '@fontsource/silkscreen@5.3.1':
-    resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
+  '@fontsource/silkscreen@6.0.0':
+    resolution: {integrity: sha512-fws7yriA99hSPJNU//biJsMDw0gWwgkQnJeVJYA1fXYydbANMpDV6sEPtTeOKkxIYHLmGGC9xxyYN2eBARZDoA==}
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -773,7 +773,7 @@ snapshots:
 
   '@fontsource/atkinson-hyperlegible-next@5.3.1': {}
 
-  '@fontsource/silkscreen@5.3.1': {}
+  '@fontsource/silkscreen@6.0.0': {}
 
   '@oxc-project/types@0.164.0': {}
 
