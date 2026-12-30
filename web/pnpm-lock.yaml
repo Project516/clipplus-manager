@@ -166,12 +166,6 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/atkinson-hyperlegible-next':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/silkscreen':
-        specifier: 5.3.1
-        version: 5.3.1
       '@project516/ffmpeg-wasm':
         specifier: 0.23.1
         version: 0.23.1
@@ -349,12 +343,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource/atkinson-hyperlegible-next@5.3.1':
-    resolution: {integrity: sha512-1rns40sm/+KEdu4BfW71d5UTU/+VzuilnIyPSs/kWNl0hzJs43MPhzD9FlUopzNWK+zLOILcYFauymy8tLJN/A==}
-
-  '@fontsource/silkscreen@5.3.1':
-    resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -770,10 +758,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource/atkinson-hyperlegible-next@5.3.1': {}
-
-  '@fontsource/silkscreen@5.3.1': {}
 
   '@oxc-project/types@0.164.0': {}
 
